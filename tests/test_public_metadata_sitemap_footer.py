@@ -5,6 +5,8 @@ import pytest
 from django.test import override_settings
 from django.urls import reverse
 
+from tests.branding import without_approved_affiliation
+
 PUBLIC_METADATA = (
     (
         "home",
@@ -68,6 +70,7 @@ def test_sitemap_contains_only_production_public_pages(client):
         "http://testserver/",
         "http://testserver/about/",
         "http://testserver/beginners-safety/",
+        "http://testserver/risk-notice/",
         "http://testserver/members/",
     ]
     sitemap_content = response.content.decode()
@@ -75,7 +78,6 @@ def test_sitemap_contains_only_production_public_pages(client):
         "/accounts/",
         "/account/",
         "/admin/",
-        "/risk-notice/",
         "/events/",
         "/members/example-member/",
         "/locations/",
@@ -84,23 +86,18 @@ def test_sitemap_contains_only_production_public_pages(client):
         assert excluded_path not in sitemap_content
 
 
-@override_settings(RISK_NOTICE_DRAFT_VISIBLE=True)
-def test_sitemap_never_includes_draft_risk_notice(client):
+def test_sitemap_lists_the_public_risk_notice(client):
     _, locations = sitemap_locations(client)
 
-    assert "http://testserver/risk-notice/" not in locations
-    assert locations == [
-        "http://testserver/",
-        "http://testserver/about/",
-        "http://testserver/beginners-safety/",
-        "http://testserver/members/",
-    ]
+    assert "http://testserver/risk-notice/" in locations
 
 
 @pytest.mark.parametrize("url_name", ["home", "about", "beginners_safety"])
 @pytest.mark.django_db
 def test_footer_exposes_only_approved_instagram_contact(client, url_name):
-    content = client.get(reverse(url_name)).content.decode()
+    content = without_approved_affiliation(
+        client.get(reverse(url_name)).content.decode()
+    )
 
     assert (
         'href="https://www.instagram.com/nuldl_armwrestlingclub/">Follow NULDL '

@@ -10,7 +10,13 @@ from django.views.decorators.http import require_GET
 from apps.events.models import Event
 from apps.safety.services import current_risk_notice
 
-PUBLIC_SITEMAP_URL_NAMES = ("home", "about", "beginners_safety", "members:list")
+PUBLIC_SITEMAP_URL_NAMES = (
+    "home",
+    "about",
+    "beginners_safety",
+    "safety:risk_notice",
+    "members:list",
+)
 
 logger = logging.getLogger(__name__)
 

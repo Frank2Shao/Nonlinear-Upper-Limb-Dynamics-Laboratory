@@ -17,8 +17,7 @@ pytestmark = pytest.mark.django_db
 
 
 @pytest.fixture
-def registration_data(settings, django_user_model):
-    settings.RISK_NOTICE_DRAFT_VISIBLE = True
+def registration_data(django_user_model):
     user = django_user_model.objects.create_user(
         username="registration-test", email="registration@example.test"
     )
@@ -114,21 +113,18 @@ def test_cancellation_sets_status_and_timestamp_without_deleting_history(
     assert EventRegistration.objects.count() == 1
 
 
-@pytest.mark.parametrize("condition", ["closed", "past", "production"])
-def test_cancellation_rejects_unavailable_event(settings, registration_data, condition):
+@pytest.mark.parametrize("condition", ["closed", "past"])
+def test_cancellation_rejects_unavailable_event(registration_data, condition):
     registration = register(registration_data)
     if condition == "closed":
         Event.objects.filter(pk=registration_data[1].pk).update(registration_open=False)
-    elif condition == "past":
+    else:
         now = timezone.now()
         Event.objects.filter(pk=registration_data[1].pk).update(
             starts_at=now - timedelta(days=4), ends_at=now - timedelta(days=3)
         )
-    else:
-        settings.RISK_NOTICE_DRAFT_VISIBLE = False
 
-    expected_error = PermissionDenied if condition == "production" else ValidationError
-    with pytest.raises(expected_error):
+    with pytest.raises(ValidationError):
         cancel_event_registration(
             user=registration_data[0], event_id=registration_data[1].pk
         )
@@ -159,14 +155,12 @@ def test_registration_rejects_stale_and_unconfirmed_notice(registration_data):
     assert EventRegistration.objects.filter(user=user, event=event).count() == 1
 
 
-def test_disabled_environment_and_ineligible_member_are_rejected(
-    settings, registration_data
-):
+def test_missing_notice_and_ineligible_member_are_rejected(registration_data):
     user, _, _ = registration_data
-    settings.RISK_NOTICE_DRAFT_VISIBLE = False
-    with pytest.raises(PermissionDenied):
+    RiskNoticeVersion.objects.update(is_current=False)
+    with pytest.raises(ValidationError):
         register(registration_data)
-    settings.RISK_NOTICE_DRAFT_VISIBLE = True
+    activate_risk_notice(registration_data[2].pk)
     EmailAddress.objects.filter(user=user).update(verified=False)
     with pytest.raises(PermissionDenied):
         register(registration_data)

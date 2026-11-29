@@ -26,7 +26,7 @@ const publicPages = [
     status: 200,
     required: [".procedure", ".rule-list", ".risk-panel", ".button"],
   },
-  { path: "/risk-notice/", status: 200, required: [".status-banner"] },
+  { path: "/risk-notice/", status: 200, required: [".risk-panel", ".notice-version"] },
   { path: "/test-error/403/", status: 403, required: [".button"] },
   { path: "/test-error/missing/", status: 404, required: [".button"] },
   { path: "/test-error/500/", status: 500, required: [".button"] },
@@ -227,11 +227,13 @@ try {
     );
   }
   await desktopPage.goto(`${baseUrl}/risk-notice/`);
-  const bannerColours = await effectiveColours(desktopPage.locator(".status-banner"));
-  assert.ok(
-    contrastRatio(bannerColours.foreground, bannerColours.background) >= 4.5,
-    `Draft banner does not meet text contrast: ${JSON.stringify(bannerColours)}`,
-  );
+  for (const selector of [".risk-panel p:not(.notice-version)", ".notice-version"]) {
+    const colours = await effectiveColours(desktopPage.locator(selector).first());
+    assert.ok(
+      contrastRatio(colours.foreground, colours.background) >= 4.5,
+      `Risk Notice ${selector} does not meet text contrast: ${JSON.stringify(colours)}`,
+    );
+  }
   const outlineColour = await desktopPage.locator("body").evaluate(() => {
     const probe = document.createElement("a");
     probe.href = "#";
@@ -286,7 +288,6 @@ try {
     "Beginners & Safety",
     "Events",
     "Members",
-    "Draft Risk Notice",
     "Log in",
     "Join the Club",
   ]) {

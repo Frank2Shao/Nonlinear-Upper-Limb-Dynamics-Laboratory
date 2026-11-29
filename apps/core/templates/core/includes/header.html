@@ -25,11 +25,6 @@
           <li>
             <a class="nav-link" href="{% url 'members:list' %}"{% if nav_section == "members" %} aria-current="page"{% endif %}>Members</a>
           </li>
-          {% if draft_risk_notice_visible %}
-            <li>
-              <a class="nav-link" href="{% url 'safety:risk_notice' %}"{% if nav_section == "risk_notice" %} aria-current="page"{% endif %}>Draft Risk Notice</a>
-            </li>
-          {% endif %}
         </ul>
         <ul class="nav-actions">
           {% if user.is_authenticated %}

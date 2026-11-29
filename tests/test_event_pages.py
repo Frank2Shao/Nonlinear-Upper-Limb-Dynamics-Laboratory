@@ -4,7 +4,6 @@ from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 import pytest
-from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -91,7 +90,6 @@ def test_home_shows_only_three_public_upcoming_events_and_links(client):
     assert reverse("events:detail", args=["upcoming-0"]) in content
 
 
-@override_settings(RISK_NOTICE_DRAFT_VISIBLE=True)
 def test_event_cards_show_registration_status_labels(client):
     now = timezone.now()
     event("open-event", now + timedelta(days=1), registration_open=True)
@@ -103,6 +101,7 @@ def test_event_cards_show_registration_status_labels(client):
     unavailable_label = (
         '<p class="event-status status-tag">Registration unavailable</p>'
     )
+    RiskNoticeVersion.objects.update(is_current=False)
     without_notice = client.get(reverse("events:list")).content.decode()
     assert open_label not in without_notice
     assert without_notice.count(unavailable_label) == 2

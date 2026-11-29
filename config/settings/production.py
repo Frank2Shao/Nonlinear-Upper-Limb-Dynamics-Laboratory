@@ -5,7 +5,6 @@ from .base import *
 SECRET_KEY = required_env("DJANGO_SECRET_KEY")
 
 DEBUG = False
-RISK_NOTICE_DRAFT_VISIBLE = False
 
 # A new dict, not an update: base.STORAGES is shared with every other settings
 # module imported into the same process (as in the settings tests).

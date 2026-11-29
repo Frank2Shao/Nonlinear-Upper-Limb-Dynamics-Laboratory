@@ -24,8 +24,7 @@ By confirming my registration before taking part in this event, I confirm that I
 
 
 @pytest.fixture
-def registration_page_data(settings, django_user_model):
-    settings.RISK_NOTICE_DRAFT_VISIBLE = True
+def registration_page_data(django_user_model):
     user = django_user_model.objects.create_user(
         username="page-member",
         email="page-member@example.test",
@@ -227,9 +226,9 @@ def test_stale_notice_requires_confirmation_of_new_version(
     assert not EventRegistration.objects.exists()
 
 
-@pytest.mark.parametrize("condition", ["closed", "past", "production"])
+@pytest.mark.parametrize("condition", ["closed", "past", "no_current_notice"])
 def test_unavailable_registration_has_no_button_and_rejects_direct_access(
-    client, registration_page_data, settings, condition
+    client, registration_page_data, condition
 ):
     user, event, _ = registration_page_data
     client.force_login(user)
@@ -242,7 +241,7 @@ def test_unavailable_registration_has_no_button_and_rejects_direct_access(
             ends_at=now - timedelta(days=2),
         )
     else:
-        settings.RISK_NOTICE_DRAFT_VISIBLE = False
+        RiskNoticeVersion.objects.update(is_current=False)
 
     detail = client.get(reverse("events:detail", args=[event.slug])).content.decode()
     assert ">Register</a>" not in detail
@@ -250,9 +249,9 @@ def test_unavailable_registration_has_no_button_and_rejects_direct_access(
     assert not EventRegistration.objects.exists()
 
 
-@pytest.mark.parametrize("condition", ["closed", "past", "production"])
+@pytest.mark.parametrize("condition", ["closed", "past"])
 def test_unavailable_cancellation_has_no_button_and_rejects_direct_access(
-    client, registration_page_data, settings, condition
+    client, registration_page_data, condition
 ):
     user, event, notice = registration_page_data
     client.force_login(user)
@@ -262,14 +261,12 @@ def test_unavailable_cancellation_has_no_button_and_rejects_direct_access(
     )
     if condition == "closed":
         Event.objects.filter(pk=event.pk).update(registration_open=False)
-    elif condition == "past":
+    else:
         now = timezone.now()
         Event.objects.filter(pk=event.pk).update(
             starts_at=now - timedelta(days=3),
             ends_at=now - timedelta(days=2),
         )
-    else:
-        settings.RISK_NOTICE_DRAFT_VISIBLE = False
 
     detail = client.get(reverse("events:detail", args=[event.slug])).content.decode()
     assert "Cancel registration" not in detail

@@ -126,7 +126,7 @@ Use synthetic identities only. Do not enter real member details or real USU IDs.
 
 8. Open <http://127.0.0.1:8000/admin/>, select the synthetic pending submission, run **Mark selected USU IDs as verified**, and confirm the member Account page shows `Verified` without exposing reviewer details.
 9. Confirm keyboard navigation, visible focus, error association, code paste, and absence of horizontal scrolling on desktop and mobile widths.
-10. Confirm pages use NULDL-only branding and contain no University logo, crest, or official-affiliation claim.
+10. Confirm pages contain no University logo or crest, and that the only University of Sydney wording is the two registration sentences on Home and About (design_document.md 9.6).
 
 ## Manual Phase 2 review
 
@@ -135,10 +135,10 @@ Use desktop and mobile-width browsers and review the following without entering 
 1. Confirm Home, About, and Beginners & Safety contain the approved English copy and have working Header, Footer, keyboard navigation, visible focus, and no horizontal scrolling.
 2. Confirm the Home Logo is sharp and undistorted, and the static session reads `1 December 2026`, `3:00–7:00 pm`, and `Venue details to be confirmed` without registration controls.
 3. Confirm the Footer links only to Instagram `@nuldl_armwrestlingclub` and does not publish a contact Email.
-4. In Development, confirm Draft Risk Notice displays `DRAFT — NOT APPROVED FOR PARTICIPATION USE`; confirm Production configuration keeps the draft unavailable.
+4. Open **Read the Risk Notice** on Beginners & Safety and confirm `/risk-notice/` shows the approved notice, version `2026-11-24`, and the on-site acknowledgement line.
 5. Confirm 403, 404, and 500 responses use the project page shell and disclose no traceback, exception details, internal paths, or secrets.
-6. Confirm metadata and `/sitemap.xml` include only the approved public pages and exclude authentication, Admin, error, Draft Risk Notice, and future-phase routes.
-7. Confirm there are no external fonts or CDN requests, no real member details, and no University logo, crest, or affiliation claim. University branding remains excluded until written approval is recorded.
+6. Confirm metadata and `/sitemap.xml` include only the approved public pages and exclude authentication, Admin, error, and future-phase routes.
+7. Confirm there are no external fonts or CDN requests, no real member details, and no University logo or crest. The only University of Sydney wording is the Home and About registration sentences, which need USU written approval before launch.
 
 ## Manual Phase 3 review
 
@@ -157,14 +157,14 @@ Development uses local media; tests and acceptance use isolated temporary media.
 
 ## Manual Phase 4 review
 
-Use synthetic accounts, a synthetic Event, a synthetic digits-only USU ID, and a Risk Notice whose first line is `SYNTHETIC TEST ONLY`. Do not enter real member or participant data. Remove the synthetic records after the walkthrough.
+Use synthetic accounts, a synthetic Event, and a synthetic digits-only USU ID; registrations use the current approved Risk Notice. Do not enter real member or participant data. Remove the synthetic records after the walkthrough.
 
 1. In Django Admin, create and publish a synthetic Event with future Sydney dates, `registration_open` enabled, venue text, and an optional HTTPS Google Maps URL. Confirm Home shows the Event and **View all events** opens the Upcoming list.
 2. Open Upcoming and Past on desktop and mobile widths. Confirm the Event card, detail page, date, time, venue and optional **View location in map** link are readable, and that no **All** filter appears.
 3. As an anonymous visitor, confirm the public Event remains visible but registration requires login. Register and verify a synthetic member before continuing.
-4. As the verified synthetic member, select **Register**, read the current synthetic Risk Notice, actively confirm it, and verify the page changes to `Registered` without requesting identity details again.
+4. As the verified synthetic member, select **Register**, read the current Risk Notice, actively confirm it, and verify the page changes to `Registered` without requesting identity details again.
 5. Select **Cancel registration**, confirm the cancellation, and verify **Register** returns. Register again and confirm Django Admin retains the cancelled record and the new active record with their accepted Risk Notice versions.
-6. Change the current synthetic Risk Notice after opening a registration confirmation page. Submit the stale page and confirm the current version must be reviewed before registration succeeds.
+6. In Django Admin, add a synthetic test version and make it current after opening a registration confirmation page. Submit the stale page and confirm the current version must be reviewed before registration succeeds. Make version `2026-11-24` current again afterwards.
 7. Close registration and confirm registration and cancellation controls disappear and direct requests are refused. Move the Event dates into Past and confirm it appears only under Past with no registration controls.
 8. Grant a synthetic Staff account only `events.view_eventregistration`. Confirm the registration list is readable but cannot be added to, changed or deleted, and that an unprivileged Staff account cannot open it.
 9. Repeat the registration and cancellation flow with JavaScript disabled. Confirm the full confirmation pages, keyboard focus, error messages and mobile layout remain usable without horizontal scrolling.
@@ -185,7 +185,7 @@ Production runs on one VPS with Docker Compose (`compose.production.yaml`): Post
 - Tests and examples use synthetic identities. Phase 1 tests block external network access after dependency and browser installation.
 - Email, USU ID, review metadata, unpublished profiles, passwords, codes, and session tokens are private data.
 - Production secrets live only in `.env.production` on the server (permission 600), never in the repository, the image, logs or chat.
-- University branding remains excluded until written approval is recorded.
+- University logos, crests and other visual assets remain excluded. The Home and About sentences about the University of Sydney and USU registration need USU written approval before the site goes public.
 
 ## Project structure
 

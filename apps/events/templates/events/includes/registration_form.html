@@ -8,9 +8,9 @@
   </div>
 {% endif %}
 <div class="risk-notice-copy">
-  <p class="notice-version">Notice version <strong>{{ current_notice.version }}</strong></p>
-  {{ notice_text|linebreaks }}
+  {% include "safety/includes/notice_text.html" with notice=current_notice %}
 </div>
+{% include "safety/includes/on_site_note.html" %}
 <form
   method="post"
   action="{% url 'events:register' event.slug %}"

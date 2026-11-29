@@ -4,6 +4,8 @@ from html.parser import HTMLParser
 import pytest
 from django.urls import reverse
 
+from tests.branding import ABOUT_INTRO, without_approved_affiliation
+
 
 class HeadingParser(HTMLParser):
     def __init__(self):
@@ -131,12 +133,16 @@ def test_public_navigation_links_only_available_public_pages(client, url_name):
     assert f'href="{reverse(url_name)}" aria-current="page"' in content
     for unavailable_path in ("/locations/",):
         assert f'href="{unavailable_path}"' not in content
-    assert "Risk Notice" not in content
+    assert "Risk Notice" not in content.split("</header>")[0]
 
 
 @pytest.mark.parametrize("url_name", ["about", "beginners_safety"])
 def test_public_information_pages_exclude_unapproved_details(client, url_name):
     _, content = response_content(client, url_name)
+    if url_name == "about":
+        assert ABOUT_INTRO in content
+    # Only the affiliation sentence submitted to USU may name the University.
+    content = without_approved_affiliation(content)
 
     assert re.search(r"\bNULDL\b(?! Armwrestling Club)", content) is None
     assert re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", content) is None

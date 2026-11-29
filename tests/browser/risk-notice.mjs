@@ -46,13 +46,13 @@ try {
   const desktopPage = await desktopContext.newPage();
   desktopPage.on("pageerror", (error) => pageErrors.push(error.message));
   await desktopPage.goto(`${baseUrl}/beginners-safety/`);
-  const draftAction = desktopPage
+  const noticeAction = desktopPage
     .locator(".risk-panel")
     .getByRole("link", {
-      name: "Read the Draft Risk Notice",
+      name: "Read the Risk Notice",
       exact: true,
     });
-  const panelAlignment = await draftAction.evaluate((element) => {
+  const panelAlignment = await noticeAction.evaluate((element) => {
     const panel = element.closest(".risk-panel");
     const contentLeft =
       panel.getBoundingClientRect().left +
@@ -64,25 +64,25 @@ try {
   });
   assert.ok(
     panelAlignment.offset <= 1 && panelAlignment.below,
-    `Draft Risk Notice action must sit left-aligned under the risk text: ${JSON.stringify(panelAlignment)}`,
+    `Risk Notice action must sit left-aligned under the risk text: ${JSON.stringify(panelAlignment)}`,
   );
-  await draftAction.focus();
+  await noticeAction.focus();
   await desktopPage.keyboard.press("Enter");
   await desktopPage.waitForURL("**/risk-notice/");
   await desktopPage
-    .getByRole("heading", { level: 1, name: "Draft Risk Notice" })
+    .getByRole("heading", { level: 1, name: "Armwrestling Activity Risk Notice" })
     .waitFor();
   assert.equal(
     await desktopPage.locator('meta[name="robots"]').getAttribute("content"),
-    "noindex, nofollow",
+    "index, follow",
   );
-  assert.equal(
-    await desktopPage
-      .getByText("DRAFT — NOT APPROVED FOR PARTICIPATION USE", { exact: true })
-      .isVisible(),
-    true,
-  );
-  await assertLayout(desktopPage, "Desktop draft Risk Notice");
+  assert.equal(await desktopPage.getByText(/DRAFT/).count(), 0);
+  // The panel keeps a readable line length on wide screens.
+  const panelWidth = await desktopPage
+    .locator(".risk-notice-page .risk-panel")
+    .evaluate((element) => element.getBoundingClientRect().width);
+  assert.ok(panelWidth <= 48 * 16 + 1, `Risk Notice panel is ${panelWidth}px wide.`);
+  await assertLayout(desktopPage, "Desktop Risk Notice");
   await desktopContext.close();
 
   const mobileContext = await createLocalContext(
@@ -96,11 +96,11 @@ try {
   await mobilePage.goto(`${baseUrl}/risk-notice/`);
   await mobilePage
     .getByText(
-      "By participating, you acknowledge that you have read and understood this risk notice. If you are unsure about your health or the risks of the activity, do not participate.",
+      "You will also be asked to sign the participant acknowledgement on site before taking part.",
       { exact: true },
     )
     .waitFor();
-  await assertLayout(mobilePage, "Mobile draft Risk Notice");
+  await assertLayout(mobilePage, "Mobile Risk Notice");
   await mobileContext.close();
 
   const noJsContext = await createLocalContext(
@@ -115,16 +115,9 @@ try {
   const noJsPage = await noJsContext.newPage();
   await noJsPage.goto(`${baseUrl}/risk-notice/`);
   await noJsPage
-    .getByRole("heading", { level: 1, name: "Draft Risk Notice" })
+    .getByRole("heading", { level: 1, name: "Armwrestling Activity Risk Notice" })
     .waitFor();
-  assert.equal(
-    await noJsPage
-      .getByRole("link", { name: "Draft Risk Notice", exact: true })
-      .isVisible(),
-    true,
-    "Draft navigation must remain visible without JavaScript.",
-  );
-  await assertLayout(noJsPage, "No-JavaScript draft Risk Notice");
+  await assertLayout(noJsPage, "No-JavaScript Risk Notice");
   await noJsContext.close();
 
   assert.deepEqual(pageErrors, [], `Browser page errors: ${pageErrors.join(", ")}`);

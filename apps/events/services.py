@@ -1,6 +1,5 @@
-"""Transactional registration foundation for synthetic development data."""
+"""Transactional event registration and cancellation."""
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -14,9 +13,7 @@ from .models import Event, EventRegistration
 
 @transaction.atomic
 def register_for_event(*, user, event_id: int, risk_notice_id: int, accepted: bool):
-    """Record an explicit acknowledgement of the current synthetic notice."""
-    if not settings.RISK_NOTICE_DRAFT_VISIBLE:
-        raise PermissionDenied("Registration is unavailable.")
+    """Record an explicit acknowledgement of the current Risk Notice."""
     if not getattr(user, "is_authenticated", False) or not user.pk:
         raise PermissionDenied("A verified active account is required.")
 
@@ -51,8 +48,6 @@ def register_for_event(*, user, event_id: int, risk_notice_id: int, accepted: bo
 @transaction.atomic
 def cancel_event_registration(*, user, event_id: int):
     """Cancel the current registration while retaining its history."""
-    if not settings.RISK_NOTICE_DRAFT_VISIBLE:
-        raise PermissionDenied("Cancellation is unavailable.")
     if not getattr(user, "is_authenticated", False) or not user.pk:
         raise PermissionDenied("A verified active account is required.")
 

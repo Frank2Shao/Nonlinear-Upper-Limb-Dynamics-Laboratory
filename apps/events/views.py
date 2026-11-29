@@ -68,7 +68,6 @@ def _registration_context(
         and registration is not None
         and is_member,
         "current_notice": notice,
-        "notice_text": notice.body.strip() if notice is not None else "",
         "registration_form": registration_form,
         "registration_error": registration_error,
         "cancellation_form": cancellation_form,

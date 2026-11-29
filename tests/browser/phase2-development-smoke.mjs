@@ -7,6 +7,7 @@ import {
   assertPageBounds,
   createLocalContext,
   requireEnvironment,
+  withoutApprovedAffiliation,
 } from "./browser-support.mjs";
 
 const baseUrl = requireEnvironment("NULDL_LIVE_SERVER_URL");
@@ -35,8 +36,8 @@ const pages = [
   },
   {
     path: "/risk-notice/",
-    heading: "Draft Risk Notice",
-    requiredText: ["DRAFT — NOT APPROVED FOR PARTICIPATION USE"],
+    heading: "Armwrestling Activity Risk Notice",
+    requiredText: ["Notice version", "sign the participant acknowledgement on site"],
   },
 ];
 
@@ -70,7 +71,7 @@ try {
           exact: true,
         })
         .waitFor();
-      const bodyText = await page.locator("body").innerText();
+      const bodyText = withoutApprovedAffiliation(await page.locator("body").innerText());
       assert.doesNotMatch(bodyText, /University of Sydney/i);
       assert.doesNotMatch(bodyText, /University (?:logo|crest)/i);
       await assertPageBounds(
@@ -83,7 +84,8 @@ try {
     assert.equal(sitemapResponse.status(), 200);
     const sitemap = await sitemapResponse.text();
     assert.match(sitemap, /<loc>[^<]*<\/loc>/);
-    assert.doesNotMatch(sitemap, /risk-notice|accounts|admin/);
+    assert.match(sitemap, /risk-notice/);
+    assert.doesNotMatch(sitemap, /accounts|admin/);
 
     assert.deepEqual(pageErrors, [], `${viewport.name} page errors detected.`);
     await context.close();

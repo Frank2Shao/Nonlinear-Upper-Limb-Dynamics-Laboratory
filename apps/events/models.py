@@ -102,11 +102,7 @@ class Event(models.Model):
 
     def accepts_cancellation(self) -> bool:
         """UI-level cancellation availability; the service rechecks under lock."""
-        return bool(
-            settings.RISK_NOTICE_DRAFT_VISIBLE
-            and self.registration_open
-            and self.is_upcoming
-        )
+        return bool(self.registration_open and self.is_upcoming)
 
 
 class EventRegistration(models.Model):

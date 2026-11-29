@@ -37,9 +37,7 @@
       <div class="report-section__body">
         <div class="risk-panel">
           <p>Armwrestling is a high-intensity competitive activity. Possible injuries include muscle strain, tendon or ligament injury, joint sprain or dislocation, and bone injury or fracture. Some risks cannot be completely predicted or avoided.</p>
-          {% if draft_risk_notice_visible %}
-            <a class="button button--secondary" data-draft-risk-notice href="{% url 'safety:risk_notice' %}">Read the Draft Risk Notice</a>
-          {% endif %}
+          <a class="button button--secondary" data-risk-notice-link href="{% url 'safety:risk_notice' %}">Read the Risk Notice</a>
         </div>
       </div>
     </section>

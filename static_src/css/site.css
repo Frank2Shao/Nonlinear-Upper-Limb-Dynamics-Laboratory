@@ -1195,6 +1195,12 @@
     justify-self: start;
   }
 
+  /* The Risk Notice page keeps the panel at a readable line length. */
+  .risk-notice-page .risk-panel {
+    max-width: 48rem;
+    color: var(--color-muted);
+  }
+
   /* Rules as rows in one drawing-style frame, each with a gold square mark. */
   .rule-list {
     margin: 0;

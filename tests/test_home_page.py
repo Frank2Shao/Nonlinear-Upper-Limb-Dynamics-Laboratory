@@ -4,6 +4,8 @@ from html import unescape
 import pytest
 from django.urls import reverse
 
+from tests.branding import HOME_INTRO, without_approved_affiliation
+
 pytestmark = pytest.mark.django_db
 
 
@@ -34,7 +36,7 @@ def test_home_uses_approved_metadata_and_content(client):
     assert f'<meta property="og:description" content="{description}">' in content
     assert "Studying chaotic upper-limb interactions since 2026." in content
     assert hero_title(content) == "Nonlinear Upper Limb Dynamics Laboratory"
-    assert "NULDL Armwrestling Club is an armwrestling community" in content
+    assert f'<p class="home-hero__intro">{HOME_INTRO}</p>' in content
     assert "New to Armwrestling?" in content
     assert "Join Us !" in content
     assert "Beginner Induction" in content
@@ -91,6 +93,9 @@ def test_home_uses_responsive_logo_without_restricted_branding(client):
     assert 'width="800"' in content
     assert 'height="800"' in content
     assert 'alt="Nonlinear Upper Limb Dynamics Laboratory logo"' in content
+    # Only the affiliation sentence submitted to USU may name the University.
+    assert HOME_INTRO in content
+    content = without_approved_affiliation(content)
     for restricted_term in (
         "USYD",
         "Sydney University",

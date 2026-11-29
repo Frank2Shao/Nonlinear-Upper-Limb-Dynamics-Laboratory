@@ -33,6 +33,20 @@ export async function createLocalContext(
   return context;
 }
 
+// Affiliation wording submitted to USU for approval (design_document.md 7.7);
+// branding checks remove exactly these sentences before looking for others.
+const APPROVED_AFFILIATION = [
+  "Nonlinear Upper Limb Dynamics Laboratory is an armwrestling club at the University of Sydney, registered with the University of Sydney Union (USU). Based near Sydney’s CBD, the club welcomes people of all experience levels.",
+  "Nonlinear Upper Limb Dynamics Laboratory is a student-led, community-focused armwrestling club registered with the University of Sydney Union (USU).",
+];
+
+export function withoutApprovedAffiliation(text) {
+  return APPROVED_AFFILIATION.reduce(
+    (remaining, sentence) => remaining.replaceAll(sentence, ""),
+    text,
+  );
+}
+
 export function assertNoExternalRequests(externalRequests) {
   assert.deepEqual(
     externalRequests,

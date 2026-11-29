@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
-from django.test import Client, override_settings
+from django.test import Client
 from django.utils import timezone
 
 from apps.events.models import Event
@@ -13,7 +13,6 @@ from tests.factories import create_user
 from tests.test_event_registration_pages import RISK_NOTICE_TEXT
 
 
-@override_settings(RISK_NOTICE_DRAFT_VISIBLE=True)
 class EventRegistrationBrowserTests(StaticLiveServerTestCase):
     @staticmethod
     def create_member(username):

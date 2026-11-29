@@ -10,7 +10,6 @@ NAV_SECTION_BY_VIEW_NAME = {
     "beginners_safety": "beginners_safety",
     "members:list": "members",
     "members:detail": "members",
-    "safety:risk_notice": "risk_notice",
     "account": "account",
     "account_change_password": "account",
     "account_login": "login",
