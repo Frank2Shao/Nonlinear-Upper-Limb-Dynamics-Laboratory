@@ -135,7 +135,7 @@ Django 同时负责 HTML 页面、账户、业务逻辑、数据库访问和后�
 | Preview | 私有验收 | 测试 SMTP | 独立 PostgreSQL | `False` |
 | Production | 正式公开 | 社团 Gmail SMTP | 同一 VPS 上 Docker 运行的 PostgreSQL | `False` |
 
-Preview 环境不得被搜索引擎索引，不应显示未经确认的正式声明。项目负责人 2026 年 11 月 27 日决定首期不单独部署 Preview 环境，上线前在本机用与 Production 相同的 Docker Compose 演练；`config.settings.preview` 保留备用。
+Preview 环境不得被搜索引擎索引，不应显示未经确认的正式声明。项目负责人 2026 年 11 月 27 日决定首期不单独部署 Preview 环境，上线前在本机用与 Production 相同的 Docker Compose 演练；原 `config.settings.preview` 只用于 Draft Risk Notice 开关，已随正式 Risk Notice 实施删除（2026 年 11 月 30 日），以后若需要 Preview 再按 Production 设置新建。
 
 ### 6.2 Settings 划分
 

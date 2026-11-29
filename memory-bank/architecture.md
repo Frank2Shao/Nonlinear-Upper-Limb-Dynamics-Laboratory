@@ -1,8 +1,8 @@
 # NULDL 已实施架构
 
-**最后更新：** 2026 年 11 月 27 日
-**对应进度：** Phase 6, Step 50
-**当前状态：** Phase 1–4 已完成，Phase 5 已取消，Visual Refresh 已完成（第一轮 V1–V3、V5–V7 完成，V4 已取消；第二轮 Events 的 V8–V10 完成；第三轮 About 与 Beginners & Safety 的 V11–V13 完成；第四轮 Members 的 V14–V17 完成；第五轮认证与 Account 的 V18–V21 完成；错误页经决定保持现有布局；其后补充 V22 Home 整页背景照片），Phase 6 进行中（Provider 已确认，Step 46 生产运行时设置、Step 47 镜像、Compose 与 Caddy、Step 48 备份、恢复与日志上限、Step 49 部署、回滚与服务器文档、Step 50 GitHub Actions CI 完成；剩余开放决策已按最经济的方式确定）
+**最后更新：** 2026 年 11 月 30 日
+**对应进度：** Phase 6, Step 50 与正式 Risk Notice（原 Step 53）
+**当前状态：** Phase 1–4 已完成，Phase 5 已取消，Visual Refresh 已完成（第一轮 V1–V3、V5–V7 完成，V4 已取消；第二轮 Events 的 V8–V10 完成；第三轮 About 与 Beginners & Safety 的 V11–V13 完成；第四轮 Members 的 V14–V17 完成；第五轮认证与 Account 的 V18–V21 完成；错误页经决定保持现有布局；其后补充 V22 Home 整页背景照片），Phase 6 进行中（Provider 已确认，Step 46 生产运行时设置、Step 47 镜像、Compose 与 Caddy、Step 48 备份、恢复与日志上限、Step 49 部署、回滚与服务器文档、Step 50 GitHub Actions CI 完成，正式 Risk Notice（原 Step 53）提前完成，Home 与 About 加入待 USU 批准的悉尼大学 / USU 注册说明；剩余开放决策已按最经济的方式确定）
 
 ## 一、当前架构结论
 
@@ -114,7 +114,7 @@ ASGI / WSGI ───────────→ config.settings.production
 | `accounts` | Custom User、标准与专用审核权限、Email/USU ID 规范化、USYD 声明、状态转换、受控审核服务、signup、Magic Code request 与 Account identity forms、完整认证流程、`/account/` 本人身份信息管理，以及 `/admin/` 最小权限 USU ID 审核 | 统一认证页面表现及其他业务 App 的后台管理 |
 | `members` | MemberProfile schema、字段与 Avatar 验证、公开 queryset、幂等创建 service、Email 验证成功 signal receiver、本人资料编辑、Avatar 文件生命周期、本人 Preview、Publish/Unpublish、公开 Members 列表与详情、会员字段白名单、使用标准 change 权限的 Admin hide/unhide、Executive role 与 Researcher 编号维护，以及 Phase 3 响应式、Accessibility、隐私与全新环境验收 | — |
 | `events` | Event 模型、地点文字与可选 Google Maps 外链、公开查询、Sydney 日期分类、Event Admin、EventRegistration、报名与取消事务服务、Upcoming/Past 列表、已发布活动详情、报名/取消前台，以及最小权限只读 Admin 报名名单 | — |
-| `safety` | 环境隔离的静态 Draft Risk Notice 页面、测试版本管理、事务化激活及报名确认集成 | 正式 Risk Notice |
+| `safety` | 正式 Risk Notice 的 data migration、版本管理与事务化激活、公开 `/risk-notice/` 页面、正文与现场签字提示共用片段、报名确认集成 | — |
 
 `accounts` 管理 Custom User 及身份规则，`members` 管理 Profile 数据，`safety` 管理 Risk Notice 测试版本，`events` 管理 Event、地点文字与报名。原 Phase 5 取消后，`locations` App 骨架已在代码清理第 1 批移除；它没有 migration，因此不涉及 schema 变更。
 
@@ -306,7 +306,7 @@ ASGI / WSGI ───────────→ config.settings.production
 - 公开内容组件样式建立受限正文宽度、卡片列表、编号步骤、安全列表与提示面板，复用既有 tokens、focus 和 responsive page shell。页面不公开联系邮箱、具体地点或未经批准的 University Branding。
 - Django 测试锁定 URL、模板、Metadata、文案、受限内容、导航与 CTA；Playwright 验证 desktop/mobile、键盘访问、200% content zoom、禁用 JavaScript、可见内容边界、无横向溢出和同源网络隔离。项目负责人完整回归共运行 207 个测试并全部通过。
 
-### 3.22 Draft Risk Notice 环境隔离
+### 3.22 Draft Risk Notice 环境隔离（已被 3.75 取代）
 
 - `RISK_NOTICE_DRAFT_VISIBLE` 在公共 settings 中默认关闭。Development 明确设为开启，Test 明确保持关闭，Production 强制关闭且不读取同名环境变量，因此部署环境无法通过变量意外公开 Draft。
 - `config.settings.preview` 继承 Production 的 Secret、PostgreSQL、SMTP、HTTPS 与 manifest static 配置，并要求显式解析 `RISK_NOTICE_DRAFT_VISIBLE`。缺少该变量时 Preview settings 安全失败；只有获准私有 Preview 明确提供 `true` 才显示 Draft。
@@ -435,7 +435,7 @@ ASGI / WSGI ───────────→ config.settings.production
 - Members cards 使用响应式两列结构：Avatar/fallback 保持左侧固定紧凑尺寸，右侧显示允许的摘要字段；原始上传文件仍按既有规则保存，显示尺寸不改变 storage 或 Production media 决策。
 - 人工走查补充了连续无空格 Bio、Profile 定义列表间距、Account 按钮层级与 Avatar cache/storage 核查。最终临时环境通过 `313` 个测试、`95%` branch coverage、Production deploy check、collectstatic 及两组 Development smoke，项目负责人确认全部视觉和交互符合预期。
 
-### 3.35 Risk Notice 测试版本管理
+### 3.35 Risk Notice 测试版本管理（环境限制与合成标记已由 3.75 删除）
 
 - `RiskNoticeVersion` 保存唯一版本标识、正文、当前状态、创建时间和最近激活时间。PostgreSQL 条件唯一约束允许尚无当前版本，并保证最多一个当前版本。
 - `activate_risk_notice` 先检查环境开关，再在事务中按主键顺序锁定现有版本并切换状态。重复激活当前版本不更新时间。旧版本继续保留，供后续报名记录引用。
@@ -931,6 +931,52 @@ ASGI / WSGI ───────────→ config.settings.production
     - 第三次（run 45907182025）两个任务全部通过，质量门禁约 2 分钟。详细记录见 `progress.md`。
 - 没有新增 migration，也没有修改 Python 代码、页面、权限或业务流程。
 
+### 3.75 正式 Risk Notice（原 Step 53，提前完成）
+
+- 项目负责人决定在本机彩排（Step 51）与上线（Step 52）之前完成，使网站上线时即可报名；它取代 3.22 的 Draft 环境隔离，以及 3.35、3.37 中的环境限制与合成标记规则。
+- **数据：**
+  - `safety.0002_formal_risk_notice` 是 data migration：写入版本 `2026-11-24` 与 USU 批准的三段正文，并设为当前版本；
+  - 所有环境因此一致，Production 不需要管理员手动录入；
+  - 同名版本若已存在但正文不同，migration 失败而不覆盖；反向迁移不删除该版本，因为报名记录可能已引用它；
+  - 开发期的合成版本保留，但不再是当前版本。
+- **删除的机制：**
+  - `RISK_NOTICE_DRAFT_VISIBLE` 及其在所有 settings 中的取值；
+  - `config.settings.preview`（它只用于该开关，Preview 也已决定不单独部署）；
+  - `apps.safety.context_processors` 与 Header 的 Draft 导航项；
+  - Admin 的 `SYNTHETIC TEST ONLY` 规则与环境权限限制；
+  - `current_risk_notice`、`activate_risk_notice`、报名与取消 service、`Event.accepts_cancellation()` 中的开关判断。
+- **报名规则：** 其余规则不变，即已验证且启用的会员、已发布且报名打开的 Upcoming 活动、确认的是锁内复核的当前版本。没有当前版本时，页面显示 `Registration unavailable`，service 拒绝报名；取消不依赖 Risk Notice。
+- **Admin：** 有权限的管理员可以新增版本并以单选 action 设为当前版本（写入 `LogEntry`）；已有版本只读、不能删除。以后有新的批准文本时，新增版本并设为当前版本，旧报名记录仍指向当时确认的版本。
+- **页面 `/risk-notice/`：**
+  - view 读取当前版本，没有当前版本时返回 404；
+  - 模板使用报告页页头（`Participant safety`、H1 `Armwrestling Activity Risk Notice`、组织方）与风险面板（`.risk-notice-page .risk-panel` 宽不超过 48rem）；
+  - 普通公开 robots，加入 sitemap allowlist；不进入 Header 导航，入口是 Beginners & Safety 风险面板内的 `Read the Risk Notice`（`data-risk-notice-link`）。
+- **共用片段：**
+  - `safety/includes/notice_text.html`：版本号与以 `linebreaks` 输出的正文；
+  - `safety/includes/on_site_note.html`：现场签字提示（不属于批准文本，以 `.report-note` 区分）。
+  - 页面把两者放在同一面板中；报名 dialog 与无 JavaScript 确认页把签字提示放在可滚动的正文框之外、按钮之前，使它始终可见。`notice_text` context 值随之删除。
+- **测试：**
+  - `tests/test_risk_notice_page.py` 以独立保存的批准文本逐字核对 migration 写入的版本，并覆盖页面、入口与开关删除；
+  - `tests/test_risk_notice_browser.py` 与 `tests/browser/risk-notice.mjs` 覆盖键盘入口、普通 robots、面板宽度、手机与无 JavaScript；
+  - `tests/risk_notice.py` 为 `TransactionTestCase` 浏览器测试补回被清空的正式版本；
+  - 报名、取消、sitemap、Accessibility 与开发环境 smoke 改为新规则。
+  - 完整 pytest `476 passed`。
+- 没有新增 schema migration；数据 migration 只写入一行版本数据。
+
+### 3.76 Home 与 About 的悉尼大学 / USU 注册说明（待 USU 书面批准）
+
+- 项目负责人决定在本机网站上展示两句说明社团在悉尼大学、并在 University of Sydney Union (USU) 注册的文字，同时向 USU 申请书面批准（`design_document.md` 7.7、9.6）：
+  - Home Hero 介绍：`Nonlinear Upper Limb Dynamics Laboratory is an armwrestling club at the University of Sydney, registered with the University of Sydney Union (USU). Based near Sydney’s CBD, the club welcomes people of all experience levels.`
+  - About 介绍：`Nonlinear Upper Limb Dynamics Laboratory is a student-led, community-focused armwrestling club registered with the University of Sydney Union (USU).`
+- **实施范围：** 只改 `home.html` 与 `about.html` 中的这两段文字；没有学校或 USU 的 Logo、校徽或视觉资产，没有改动 CSS、view 或 URL。
+- **测试中的 Branding 边界：** 原来的规则是“公开页面不得出现 University of Sydney”，现在改为“只允许这两句原文”。
+  - `tests/branding.py` 保存两句原文并提供 `without_approved_affiliation`；
+  - `tests/browser/browser-support.mjs` 提供同样作用的 `withoutApprovedAffiliation`；
+  - Home、About、Footer 与 Phase 2 开发环境 smoke 的检查先去掉这两句，再查找学校名称、缩写与 Logo/校徽说法。因此网站其他地方出现学校名称时测试仍会失败；
+  - Home 与 About 测试分别核对新介绍原文。
+- **上线前提：** Step 52 正式上线前必须取得 USU 对这两句的书面批准（已写入 `implementation.md` Step 52 与 Roadmap）。USU 要求修改时，同时修改模板与两处测试原文。
+- 完整 pytest `476 passed`；Phase 2 开发环境 smoke 通过。
+
 ## 四、当前文件职责
 
 | 文件 | 当前作用 |
@@ -995,11 +1041,10 @@ ASGI / WSGI ───────────→ config.settings.production
 | `manage.py` | 本地运行 Django management command 的命令行入口，默认加载 `config.settings.development`。 |
 | `config/__init__.py` | 将 `config` 标记为 Python package。 |
 | `config/settings/__init__.py` | 将 `config.settings` 标记为环境配置 package，不隐式选择具体环境。 |
-| `config/settings/base.py` | 保存公共 Django 配置、根级 template 目录、项目 static 目录与 `STATIC_ROOT`、`AUTH_USER_MODEL`、Django Admin、Sites、allauth Apps、认证 backend、认证行为、项目 allauth form overrides、数字 code 格式、redirect settings、allauth middleware、默认关闭的 Draft 开关、Safety 与导航 section context processors，以及严格的必填/可选环境变量与 PostgreSQL URL 解析函数。 |
-| `config/settings/development.py` | 定义本地 Debug、Console Email、`/media/` local media、环境变量驱动的 PostgreSQL 配置，并明确开启 Draft Risk Notice。 |
-| `config/settings/test.py` | 定义关闭 Debug 的自动化测试环境、独立 PostgreSQL test database、in-memory Email、快速 Password hasher 及默认关闭的 Draft Risk Notice。 |
-| `config/settings/preview.py` | 继承 Production 安全配置并要求显式的 Draft Risk Notice Boolean 开关；缺少变量时拒绝加载。 |
-| `config/settings/production.py` | 定义环境变量驱动的 Production Secret、hosts、PostgreSQL、SMTP（10 秒超时）、HTTPS 安全设置（信任 Caddy 转发协议、只豁免 `/health/` 的 HTTPS 重定向）、信任一层代理的 allauth 客户端 IP、不修改共享 base 字典的 `ManifestStaticFilesStorage`、Avatar media 路径、错误邮件收件人与发件人，以及输出到 stdout、使用白名单摘要且只对请求错误发邮件的 `LOGGING`，并强制关闭 Draft Risk Notice；缺少必填值时拒绝加载。 |
+| `config/settings/base.py` | 保存公共 Django 配置、根级 template 目录、项目 static 目录与 `STATIC_ROOT`、`AUTH_USER_MODEL`、Django Admin、Sites、allauth Apps、认证 backend、认证行为、项目 allauth form overrides、数字 code 格式、redirect settings、allauth middleware、导航 section context processor，以及严格的必填/可选环境变量与 PostgreSQL URL 解析函数。 |
+| `config/settings/development.py` | 定义本地 Debug、Console Email、`/media/` local media 与环境变量驱动的 PostgreSQL 配置。 |
+| `config/settings/test.py` | 定义关闭 Debug 的自动化测试环境、独立 PostgreSQL test database、in-memory Email 与快速 Password hasher。 |
+| `config/settings/production.py` | 定义环境变量驱动的 Production Secret、hosts、PostgreSQL、SMTP（10 秒超时）、HTTPS 安全设置（信任 Caddy 转发协议、只豁免 `/health/` 的 HTTPS 重定向）、信任一层代理的 allauth 客户端 IP、不修改共享 base 字典的 `ManifestStaticFilesStorage`、Avatar media 路径、错误邮件收件人与发件人，以及输出到 stdout、使用白名单摘要且只对请求错误发邮件的 `LOGGING`；缺少必填值时拒绝加载。 |
 | `config/urls.py` | 项目根 URL 配置，开放 `/admin/`，依次接入 core、events、safety、accounts 和 members URLConf，将 `/accounts/` 委托给 `allauth.urls`，注册 403、404 与 500 handlers，并只在 Debug 环境附加 local media patterns。 |
 | `config/gunicorn.conf.py` | Production 容器内的 gunicorn 设置：2 workers × 2 threads、超时、关闭 access log 与 control socket，并让 gunicorn 日志使用白名单 `SafeFormatter`。 |
 | `config/asgi.py` | 暴露 ASGI application 入口，默认加载 Production settings。 |
@@ -1013,9 +1058,9 @@ ASGI / WSGI ───────────→ config.settings.production
 | `apps/core/validators.py` | 提供 Members 与 Events 共用的 HTTPS URL validator（先给出明确的 HTTPS 提示，再执行 `URLValidator`）和 `https://` scheme 小写规范化函数。 |
 | `apps/core/urls.py` | 将空路径、`/about/`、`/beginners-safety/`、`/sitemap.xml` 与 `/health/` 映射为具名路由；精确匹配保证其他根级 URL 可继续交给对应 App。 |
 | `apps/core/templates/core/base.html` | 定义前台全局 HTML 页面壳、skip link、语义化 landmarks、title、description、robots、Open Graph 与额外 head 扩展区块；加载本地 CSS 与 Alpine.js，并在初始化后恢复 validation error focus。 |
-| `apps/core/templates/core/home.html` | 提供正式英文 Home、页面 Metadata、覆盖整个 Home 内容区的背景照片与指针光照层（对辅助技术隐藏，Alpine 坐标更新位于 `.home-page`）、Hero（材质标签与等宽 eyebrow、三行金色 H1、介绍、等宽按钮行、右侧响应式 Logo、图纸标题栏）、认证状态分支 CTA、页内新手入口与四张编号功能卡片，以及标题区带 `View all events` 的最多三条 Upcoming Event 预览和 empty state。 |
-| `apps/core/templates/core/about.html` | 提供正式英文 About 与页面 Metadata：等宽小标签页头，四个带编号的报告分节（组织目的、以编号功能卡片呈现的活动内容、含补充说明的参与资格、训练方式），以及只向 Anonymous 显示、在页面末尾居中的 Hero 尺寸 `Join`。 |
-| `apps/core/templates/core/beginners_safety.html` | 提供正式英文 Beginners & Safety 与页面 Metadata：等宽小标签页头，五个带编号的报告分节（连线编号的入门流程、风险面板、含补充说明的参与前提示、单框规则列表、共同责任）；仅在环境允许时于风险面板内增加 Draft Risk Notice 次级入口，不替代正式 Risk Notice，页面不提供招新按钮。 |
+| `apps/core/templates/core/home.html` | 提供正式英文 Home、页面 Metadata、覆盖整个 Home 内容区的背景照片与指针光照层（对辅助技术隐藏，Alpine 坐标更新位于 `.home-page`）、Hero（材质标签与等宽 eyebrow、三行金色 H1、待 USU 批准的悉尼大学 / USU 注册介绍、等宽按钮行、右侧响应式 Logo、图纸标题栏）、认证状态分支 CTA、页内新手入口与四张编号功能卡片，以及标题区带 `View all events` 的最多三条 Upcoming Event 预览和 empty state。 |
+| `apps/core/templates/core/about.html` | 提供正式英文 About 与页面 Metadata：等宽小标签页头（介绍中含待 USU 批准的 USU 注册说明），四个带编号的报告分节（组织目的、以编号功能卡片呈现的活动内容、含补充说明的参与资格、训练方式），以及只向 Anonymous 显示、在页面末尾居中的 Hero 尺寸 `Join`。 |
+| `apps/core/templates/core/beginners_safety.html` | 提供正式英文 Beginners & Safety 与页面 Metadata：等宽小标签页头，五个带编号的报告分节（连线编号的入门流程、风险面板、含补充说明的参与前提示、单框规则列表、共同责任）；风险面板内的 `Read the Risk Notice` 次要按钮是正式 Risk Notice 页面的入口；页面不提供招新按钮。 |
 | `templates/account/_page.html` | allauth 页面共用骨架 `.access-page`：等宽小标签、唯一 H1（`page-title`）与可选 intro 组成的页头，加承载页面主体的单个 `.access-panel`；宽屏左右排列，窄屏上下排列。 |
 | `templates/account/includes/panel_form.html` | 输出带全部字段、CSRF、redirect 字段和单个占满面板宽度的提交按钮的表单，供登录、重置、设置/确认密码与验证码请求页复用；外框由 `_page.html` 的访问面板提供。 |
 | `templates/account/includes/code_form.html` | Email verification 与 Magic Code 共用的一次性 code 输入、确认与重发按钮；外框由访问面板提供。 |
@@ -1027,7 +1072,7 @@ ASGI / WSGI ───────────→ config.settings.production
 | `apps/core/templates/core/errors/404.html` | 继承错误页基模板，使用共享页面壳呈现中性 Page Not Found 状态和 Return Home 操作，保持 HTTP 404。 |
 | `apps/core/templates/core/errors/500.html` | 继承错误页基模板，使用共享页面壳呈现中性 Something Went Wrong 状态和 Return Home 操作，保持 HTTP 500。 |
 | `apps/core/templates/core/sitemap.xml` | 输出符合 sitemap XML namespace 的公开 URL 列表；内容只来自 view 的显式 Production 公开页面 allowlist。 |
-| `apps/core/templates/core/includes/header.html` | 输出完整文字品牌，为所有访问者提供 Home、About、Beginners & Safety 和 Members，根据认证状态提供 Login、Signup 或 Account，并仅在环境允许时加入 Draft Risk Notice；当前页标识统一读取 `nav_section`，Members 列表与 detail 共用同一标识，以原生 disclosure 和最小 Alpine 初始化实现 desktop/mobile、键盘及无 JavaScript 导航；页面导航紧跟品牌，Anonymous 的 `Join the Club` 使用紧凑金色材质按钮。 |
+| `apps/core/templates/core/includes/header.html` | 输出完整文字品牌，为所有访问者提供 Home、About、Beginners & Safety 和 Members，根据认证状态提供 Login、Signup 或 Account；当前页标识统一读取 `nav_section`，Members 列表与 detail 共用同一标识，以原生 disclosure 和最小 Alpine 初始化实现 desktop/mobile、键盘及无 JavaScript 导航；页面导航紧跟品牌，Anonymous 的 `Join the Club` 使用紧凑金色材质按钮。 |
 | `apps/core/templates/core/includes/messages.html` | 将 Django messages 输出到 polite live region，并为错误和非错误反馈提供相应 ARIA role。 |
 | `apps/core/templates/core/includes/footer.html` | 提供等宽大写版权行（完整 `NULDL Armwrestling Club` 名称与动态年份）和已批准的 Instagram HTTPS 链接；不公开联系邮箱或未经授权的大学品牌资产。 |
 | `apps/core/migrations/__init__.py` | 将 `core.migrations` 标记为 migration package；当前没有 migration。 |
@@ -1088,7 +1133,7 @@ ASGI / WSGI ───────────→ config.settings.production
 | `apps/events/__init__.py` | 将 `events` 标记为 Python package。 |
 | `apps/events/apps.py` | 定义 `EventsConfig`，将 `apps.events` 注册为 Django App。 |
 | `apps/events/models.py` | 定义 Event、公开 queryset、共享的 Sydney 当地零点计算与 Upcoming/Past 分类、时间与地图 URL 验证（HTTPS 规则来自 `apps/core/validators.py`）、页面层报名/取消开放判断，以及 EventRegistration、确认记录与数据库约束。 |
-| `apps/events/services.py` | 提供合成测试环境中的事务化报名与幂等取消入口；验证会员和活动状态，报名时确认当前 Risk Notice，取消时保留原确认历史。 |
+| `apps/events/services.py` | 提供事务化报名与幂等取消入口；验证会员和活动状态，报名时确认当前 Risk Notice，取消时保留原确认历史。 |
 | `apps/events/admin.py` | 定义 Event 后台表单与标准权限下的管理界面，并以 `view_eventregistration` 权限提供禁止新增、修改和删除的报名历史名单。 |
 | `apps/events/forms.py` | 定义最小报名与取消确认表单；报名只接收当前 Risk Notice ID 和明确同意，取消只接收明确确认，不重复收集账户身份资料。 |
 | `apps/events/views.py` | 提供公开 Upcoming/Past 列表、已发布 Event 详情及受登录和 verified Email 保护的报名/取消确认；协调普通 POST、HTMX 局部响应、旧版本重试与关闭状态拒绝；单次请求内复用会员资格、当前 Notice 与有效报名查询结果。 |
@@ -1116,20 +1161,24 @@ ASGI / WSGI ───────────→ config.settings.production
 | `tests/browser/event-registration.mjs` | 在真实 Chromium 中验证报名与取消 dialogs、Risk Notice、HTMX 状态更新、重新报名、mobile、200% 内容放大、无 JavaScript 完整确认页、Focus、触控目标、page error 与同源网络边界。 |
 | `apps/safety/__init__.py` | 将 `safety` 标记为 Python package。 |
 | `apps/safety/apps.py` | 定义 `SafetyConfig`，将 `apps.safety` 注册为 Django App。 |
-| `apps/safety/context_processors.py` | 将当前环境是否允许 Draft Risk Notice 作为单一 Boolean 提供给全局 RequestContext，供 Header 与页面 CTA 同步控制可发现性。 |
 | `apps/safety/urls.py` | 将 `/risk-notice/` 映射为命名路由 `safety:risk_notice`。 |
-| `apps/safety/views.py` | 在 Draft 开关开启时渲染静态 Risk Notice；关闭时抛出 404，全程不访问数据库。 |
-| `apps/safety/templates/safety/risk_notice.html` | 逐字呈现获准 Draft 正文、重复 acknowledgement、Draft banner 和 `noindex, nofollow`；不提供确认或报名表单。 |
+| `apps/safety/views.py` | 渲染当前 Risk Notice 版本；没有当前版本时返回 404。 |
+| `apps/safety/templates/safety/risk_notice.html` | 以报告页页头（`Participant safety`、`Armwrestling Activity Risk Notice`、组织方）与限宽风险面板呈现当前版本、正文与现场签字提示；普通公开 robots，不提供表单。 |
+| `apps/safety/templates/safety/includes/notice_text.html` | Risk Notice 页面与报名确认共用：版本号与当前版本正文。 |
+| `apps/safety/templates/safety/includes/on_site_note.html` | Risk Notice 页面与报名确认共用：不属于批准文本的现场签字提示。 |
 | `apps/safety/models.py` | 定义 RiskNoticeVersion、唯一版本标识、状态时间和单一当前版本约束。 |
-| `apps/safety/services.py` | 提供受环境开关保护的当前 Notice 查询，并以事务和行锁切换当前版本；Home、Events 列表与详情页共用该查询边界。 |
-| `apps/safety/admin.py` | 管理合成版本创建、权限、只读历史与单选激活操作。 |
+| `apps/safety/services.py` | 提供当前 Notice 查询，并以事务和行锁切换当前版本；Home、Events 列表与详情页共用该查询边界。 |
+| `apps/safety/admin.py` | 管理版本新增、权限、只读历史与单选激活操作（写入 Admin 日志），不允许修改或删除已有版本。 |
 | `apps/safety/migrations/__init__.py` | 将 `safety.migrations` 标记为 migration package。 |
 | `apps/safety/migrations/0001_initial.py` | 创建 Risk Notice 版本表与数据库约束。 |
-| `tests/test_risk_notice_versions.py` | 验证版本切换、旧正文保留、唯一约束、环境隔离、后台权限和合成文本标记。 |
+| `apps/safety/migrations/0002_formal_risk_notice.py` | data migration：写入 USU 批准的版本 `2026-11-24` 并设为当前版本；正文不一致时失败，反向迁移不删除。 |
+| `tests/test_risk_notice_versions.py` | 验证版本切换、旧正文保留、唯一约束、后台列表与权限、单选激活，以及版本只能新增、不能修改或删除。 |
+| `tests/risk_notice.py` | 为 `TransactionTestCase` 浏览器测试补回被清空的正式 Risk Notice 版本。 |
 | `tests/__init__.py` | 将顶层 `tests` 标记为 Python package。 |
 | `tests/conftest.py` | 提供全套测试自动启用的外部网络隔离，只允许 loopback、Django test host 和当前数据库 host，并对外部 DNS/socket 连接立即失败；另提供共享 `verified_member` fixture。 |
 | `tests/factories.py` | 统一建立合成 User、可选 EmailAddress 验证状态、USU 审核权限及 MemberProfile，供各测试以显式参数声明差异。 |
 | `tests/browser_runner.py` | 以 UTF-8 捕获输出启动 `tests/browser/` 下的 Node Playwright 场景，传入 live server URL 与额外环境变量，并在失败时附带完整输出。 |
+| `tests/branding.py` | 保存 Home 与 About 中待 USU 批准的两句悉尼大学 / USU 注册说明原文，并提供 `without_approved_affiliation`，供 Branding 检查只放行这两句。 |
 | `tests/privacy.py` | 提供公开页面私有值扫描断言与 Email/USU ID/审核状态集合，一次报告全部泄露值。 |
 | `tests/test_project_scaffold.py` | 验证每个 `PROJECT_APPS` 条目可导入，且 AppConfig 名称与所在包路径一致。 |
 | `tests/test_database_settings.py` | 验证 PostgreSQL URL 解析、encoded credentials、连接 options、非 PostgreSQL 拒绝和必填变量失败行为。 |
@@ -1161,13 +1210,13 @@ ASGI / WSGI ───────────→ config.settings.production
 | `tests/test_home_browser.py` | 以 Django `StaticLiveServerTestCase` 启动真实测试站点并调用 Step 22 Home Playwright scenario。 |
 | `tests/test_public_information_pages.py` | 验证 About 与 Beginners & Safety 的 URL、模板、Metadata、获准文案与 Heading 顺序（含 About 功能卡片 H3）、About 页头小标签/功能卡片/报告分节、Beginners & Safety 页头小标签/报告分节/流程与规则列表、受限内容、Header 当前页、Anonymous/Member CTA 和未实施功能边界。 |
 | `tests/test_public_information_browser.py` | 以 Django `StaticLiveServerTestCase` 启动真实测试站点并调用 Step 23 公开信息页 Playwright scenario。 |
-| `tests/test_draft_risk_notice.py` | 验证 Draft 环境矩阵、默认关闭、Production 强制关闭、Preview 显式开关、404、逐字正文、重复 acknowledgement、robots、条件链接（Beginners & Safety 的入口位于风险面板内）、无表单和零数据库查询。 |
-| `tests/test_draft_risk_notice_browser.py` | 以开启 Draft 的 Django `StaticLiveServerTestCase` 调用 Step 24 Playwright scenario。 |
+| `tests/test_risk_notice_page.py` | 以独立保存的批准文本核对 migration 写入的当前版本，并验证页面标题、组织方、版本、正文、签字提示位置、普通 robots、无表单、随当前版本变化、无当前版本时 404、Beginners & Safety 入口、Header 无入口，以及 Draft 开关与 Preview settings 已删除。 |
+| `tests/test_risk_notice_browser.py` | 补回正式版本后，以真实测试站点调用 Risk Notice Playwright scenario。 |
 | `tests/error_urls.py` | 提供只在测试中使用的合成 403/500 endpoints 与带私有异常消息、串联异常和路径参数的失败 endpoint，并复用项目 URL 与 handlers 验证真实 Django 错误分派；不进入生产 URLConf。 |
 | `tests/test_error_pages.py` | 在 `DEBUG=False` 下验证真实 403、404、500 handlers 的状态码、模板、title、唯一 H1、Home link、CSS 和敏感内容隔离。 |
 | `tests/test_error_pages_browser.py` | 以隔离错误 URLConf 启动真实测试站点并调用 Step 25 Playwright scenario。 |
-| `tests/test_phase2_accessibility_browser.py` | 在 `DEBUG=False` 下开启 Draft 并复用隔离错误 URLConf，以真实静态 live server 调用 Step 27 统一 accessibility Playwright scenario。 |
-| `tests/test_public_metadata_sitemap_footer.py` | 验证三个正式宣传页的准确 Metadata/Open Graph、环境派生 URL、无硬编码 canonical host、含 Members 列表且排除个人 detail 与 Draft 的 sitemap XML 精确 allowlist，以及 Footer 的获准 Instagram 与禁止内容边界。 |
+| `tests/test_phase2_accessibility_browser.py` | 在 `DEBUG=False` 下补回正式 Risk Notice 版本并复用隔离错误 URLConf，以真实静态 live server 调用 Step 27 统一 accessibility Playwright scenario。 |
+| `tests/test_public_metadata_sitemap_footer.py` | 验证三个正式宣传页的准确 Metadata/Open Graph、环境派生 URL、无硬编码 canonical host、含 Risk Notice 与 Members 列表、排除个人 detail 的 sitemap XML 精确 allowlist，以及 Footer 的获准 Instagram 与禁止内容边界。 |
 | `tests/test_authentication_templates.py` | 验证项目认证模板覆盖、共享页面壳与页头加访问面板结构、Login 唯一 Password reset 链接与分隔线下的替代入口、站点 Label 无冒号而 Admin 保留冒号、Alpine/no-JavaScript 边界、ARIA error 关联、数字 code attributes 及 Password/code 不回显。 |
 | `tests/test_static_assets.py` | 验证 static/template settings、vendor manifest 与 `package.json` 运行依赖一致及 SHA-256、无第三方 CDN、构建产物中的 design tokens、本地字体与 focus/reduced-motion、从 `@theme` 读取的关键颜色与金色材质 contrast，材质图作为大号展示文字时的最暗像素 contrast、按钮材质每个像素对近黑文字的 contrast，输入框边框对页面底色与卡片表面的 contrast，以及构建 CSS 引用的图片均存在。 |
 | `tests/test_authentication_browser.py` | 以 Django `StaticLiveServerTestCase` 启动真实测试站点并调用 Node Playwright；显式按 UTF-8 捕获输出，失败时保留真实浏览器诊断。 |
@@ -1176,18 +1225,18 @@ ASGI / WSGI ───────────→ config.settings.production
 | `tests/test_phase3_accessibility_browser.py` | 以真实静态 live server、合成已验证账户和隔离临时 media 调用 Phase 3 统一 Playwright 场景，并分别验证完整资料流程、公开 empty state 和临时目录清理。 |
 | `tests/test_quality_security.py` | 验证敏感文件及高置信凭据扫描、测试外部网络阻断、认证与身份日志隐私、Anonymous 页面和 Members 公开响应的私有字段隔离、Phase 3 不收集年龄/监护人资料，以及 HttpOnly Session cookie。 |
 | `tests/test_quality_gate.py` | 验证统一门禁不会吞掉子命令失败，非零退出会作为验收失败传播。 |
-| `tests/browser/browser-support.mjs` | 为 Playwright scenarios 提供必填环境变量读取、只允许当前 live-server origin 的 browser context、外部请求断言，以及共享的会话 cookie、溢出、页面边界、landmark、可见内容、触控目标与 Focus 断言。 |
+| `tests/browser/browser-support.mjs` | 为 Playwright scenarios 提供必填环境变量读取、只允许当前 live-server origin 的 browser context、外部请求断言，以及共享的会话 cookie、溢出、页面边界、landmark、可见内容、触控目标与 Focus 断言；另提供 `withoutApprovedAffiliation`，在 Branding 检查前去掉两句已提交 USU 审核的注册说明。 |
 | `tests/browser/authentication-ui.mjs` | 在 Chromium 中执行小屏、键盘、Alpine、整串 code 输入、无 JavaScript fallback 和服务端错误焦点的端到端断言，并在 1440/390px 下检查访问页面版式、主按钮与替代入口宽度、等宽大写无冒号 Label、Checkbox 位置、24px 触控目标与无溢出；复用同源网络隔离。 |
 | `tests/browser/phase1-core-flows.mjs` | 在 Chromium 中执行 Phase 1 注册验证（在 `Account details` 区域确认 Username 与 Pending 状态）、两种登录、账户更新、登出和 Admin USU review 操作，所有场景均使用同源网络限制。 |
 | `tests/browser/development-server-smoke.mjs` | 对真实 Development server 执行 desktop/mobile Home、Signup、Login、Account redirect、CSS、布局、page error、同源请求和 Branding smoke checks。 |
-| `tests/browser/phase2-development-smoke.mjs` | 对真实 Development server 执行 Phase 2 desktop/mobile 正式页面、Draft 分支、错误页、认证入口、CSS、布局、page error 和同源请求 smoke checks。 |
+| `tests/browser/phase2-development-smoke.mjs` | 对真实 Development server 执行 Phase 2 desktop/mobile 正式页面、正式 Risk Notice 页面、错误页、认证入口、CSS、布局、page error 和同源请求 smoke checks。 |
 | `tests/browser/phase3-development-smoke.mjs` | 对真实 Development server 执行 Phase 3 desktop/mobile Members、Anonymous Profile redirect、不可见详情、Development media、CSS、布局、page error 和同源请求 smoke checks。 |
 | `tests/browser/phase4-development-smoke.mjs` | 对真实 Development server 执行 Phase 4 desktop/tablet/mobile Home、Events、详情、导航、报名状态、CSS、布局、page error 和同源请求 smoke checks。 |
 | `scripts/accept_phase_4.py` | Step 45 验收入口：以共享项目门禁依次运行 Phase 2–4 Development smoke。 |
 | `tests/browser/public-foundation.mjs` | 在 Chromium 中验证 Step 21 desktop/mobile Header、键盘 Focus、原生菜单开关、无 JavaScript 导航、布局和同源网络边界。 |
 | `tests/browser/home-page.mjs` | 在 Chromium 中验证 Step 22 Home 的 desktop/mobile/no-JavaScript 内容、CTA、Logo 加载与比例、主内容内标题与按钮可见性、desktop Hero 按钮等宽等高、标题三行且第二行决定栏宽、Logo 在右侧且 300–500px、mobile Logo 位于标题下方、desktop 整页背景照片加载、与内容区等宽且从导航栏下方开始、滚到底仍固定在视口顶部且不增加滚动、指针光照在 Hero 与下方区块点亮/跟随、移到 Footer 熄灭且不遮挡链接、mobile 与宽屏触屏不加载照片、Header/页面/Footer 共享 80rem 宽度、功能卡片标题 22px、无水平溢出和同源网络边界。 |
 | `tests/browser/public-information.mjs` | 在 Chromium 中验证 About 与 Beginners & Safety 的 desktop/mobile、键盘、200% content zoom、无 JavaScript、CTA、内容可见性、无水平溢出和同源网络边界，以及 About 报告分节两列布局与正文到达右缘、功能卡片两列、`Join` 尺寸与居中、手机上分节标题在正文之上，以及 Beginners & Safety 流程方块同列且有连接线、规则 5 行、风险面板位于分节标题右侧。 |
-| `tests/browser/draft-risk-notice.mjs` | 在 Chromium 中验证 Step 24 Draft Risk Notice 的条件入口（风险面板内左对齐、位于正文下方）、banner、robots、desktop/mobile、键盘、无 JavaScript、内容可见性、无水平溢出和同源网络边界。 |
+| `tests/browser/risk-notice.mjs` | 在 Chromium 中验证 Beginners & Safety 风险面板内左对齐的入口、键盘打开正式 Risk Notice、普通 robots、无 DRAFT 字样、面板宽度，以及 desktop/mobile/无 JavaScript 下的内容可见性、无水平溢出和同源网络边界。 |
 | `tests/browser/error-pages.mjs` | 在 Chromium 中验证 Step 25 三个错误状态的正确响应、desktop/mobile、项目 CSS、键盘 Focus、无 JavaScript、无水平溢出和同源网络边界。 |
 | `tests/browser/phase2-accessibility.mjs` | 在 Chromium 中统一验证全部 Phase 2 公开与错误页面的语义、Heading、link name、Focus、键盘顺序、触控目标、reflow、200% 放大、对比度、reduced motion、替代文本、无 JavaScript、错误与同源网络边界；导航顺序包含已上线的 Members 入口；按钮对比度读取 `::after`/`::before` 填充层，覆盖主按钮、描边按钮与 Header 按钮；Home 对比度覆盖 Hero 介绍、材质标签、eyebrow 与图纸标题栏（光照未点亮状态），以及功能卡片编号、正文与活动空状态。 |
 | `tests/browser/avatar-edit.mjs` | 在 Chromium desktop/mobile 中验证当前 Avatar 加载、方形裁切、metadata 提示、删除控件、键盘 Focus、上传错误保持及同源网络边界。 |

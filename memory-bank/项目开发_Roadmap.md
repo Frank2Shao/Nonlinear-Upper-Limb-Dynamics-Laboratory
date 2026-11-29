@@ -3,7 +3,7 @@
 **项目名称：** Nonlinear Upper Limb Dynamics Laboratory Website  
 **域名：** `nuldl.com`（已选定；社团网站获 USU 书面批准后用社团经费购买）  
 **文档职责：** 定义交付阶段、依赖、里程碑、退出门槛和项目状态  
-**当前阶段：** Phase 1–4 已完成，Phase 5 已取消，Visual Refresh 已完成，Phase 6 进行中（Step 46–49 已完成；Provider、CI、机外备份、Preview、域名与数据保留均已决定）
+**当前阶段：** Phase 1–4 已完成，Phase 5 已取消，Visual Refresh 已完成，Phase 6 进行中（Step 46–50 与正式 Risk Notice（Step 53）已完成；Provider、CI、机外备份、Preview、域名与数据保留均已决定）
 **最后更新：** 2026 年 11 月 22 日
 
 ## 一、文档体系
@@ -352,8 +352,8 @@ Phase 3 不包含训练成绩或排行榜；该功能已登记为首期上线后
 
 | 事项 | 最晚需要时间 | 当前影响 |
 | --- | --- | --- |
-| Risk Notice 最终文本 | Phase 4 正式启用报名前 | Phase 2 仅允许非正式环境展示 draft；Production 禁用正文；限制正式报名 |
-| University Branding 批准 | 任何相关内容公开前 | 使用中性 `NULDL Armwrestling Club` Branding，不公开 USYD affiliation |
+| Risk Notice 最终文本 | 已于 2026 年 11 月 25 日获 USU 批准 | 2026 年 11 月 30 日在网站实施，所有环境开放报名 |
+| University Branding 批准 | 任何相关内容公开前 | 2026 年 11 月 30 日：Home 与 About 的两句 USU 注册说明已在本机网站实施并提交 USU 审核，Step 52 上线前必须取得书面批准；其余仍使用中性 Branding，不使用学校或 USU 的视觉资产 |
 | 各场活动可公开的地点 | 管理员公布活动地点前 | 地点未确认时显示 `Venue details to be confirmed` |
 | Hosting 与相关 Provider | 已于 2026 年 11 月 22 日决定 | CI、机外备份副本与 Preview 环境已于 2026 年 11 月 27 日决定 |
 | `nuldl.com` 注册与 DNS | Phase 6 首次部署前 | 已选定 Cloudflare 与 `nuldl.com`；等社团网站获 USU 书面批准后用社团经费购买；阻塞 Step 52 |

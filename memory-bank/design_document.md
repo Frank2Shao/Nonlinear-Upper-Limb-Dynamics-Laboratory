@@ -4,7 +4,7 @@
 **文档职责：** 定义产品目标、用户体验、页面、流程、业务规则和权限  
 **首期语言：** English  
 **文档状态：** Baseline  
-**最后更新：** 2026 年 11 月 27 日
+**最后更新：** 2026 年 11 月 30 日
 
 ## 一、文档边界
 
@@ -195,7 +195,7 @@ NULDL Armwrestling Club 网站首先承担社团信息发布和会员入口功�
 - USU 批准的是活动现场的纸质签字表（中英文各一份）。网站只逐字展示其中三段风险告知，会员在线点击 `Confirm registration` 只记录“已阅读该版本”；参与确认（acknowledgement）与签名仍在每场活动现场以纸质完成，网站不改写、不展示该确认句；
 - 中文版只用于现场纸质签字，网站不提供中文版本或 PDF；
 - 纸质表上的 `Notice version` / `文件版本` 填写与网站相同的版本号；
-- Production 在 Step 53 实施并验收前仍不开放报名；实施前预览环境继续明确标记现有正文为 draft。
+- 正式版本已于 2026 年 11 月 30 日在网站实施（原 Step 53，项目负责人决定在本机彩排与上线之前完成）：所有环境都使用正式版本并开放报名；开发期的 Draft 页面、Draft 开关与“只接受合成版本”的规则均已删除。
 
 ## 五、信息架构
 
@@ -210,7 +210,7 @@ Members
 Log in / Account
 ```
 
-Events 列表同时从 Header 导航和 Home 近期活动区进入。Development/Preview 开启 Draft 开关时，导航额外显示 `Draft Risk Notice`。
+Events 列表同时从 Header 导航和 Home 近期活动区进入。Risk Notice 不进入 Header 导航，从 Beginners & Safety 风险面板和报名确认中进入（见 7.7）。
 
 桌面端 Header 使用以下结构：
 
@@ -226,7 +226,7 @@ Events 列表同时从 Header 导航和 Home 近期活动区进入。Development
 | Home | Public | 介绍社团、核心活动及主要入口 | Phase 2 |
 | About | Public | 说明社团目标、活动形式和参与方式 | Phase 2 |
 | Beginners & Safety | Public | 介绍新手参与方式和安全要求 | Phase 2 |
-| Risk Notice | Public | 展示当前正式版本；预览环境可展示 draft 标记 | Phase 2 / 4 |
+| Risk Notice | Public | 展示当前正式版本 | Phase 2 / 4 / 6 |
 | Sign up | Visitor | 创建待验证账户 | Phase 1 |
 | Verify email | Pending user | 输入或重发邮箱验证码 | Phase 1 |
 | Log in | Visitor | Username/Password 登录 | Phase 1 |
@@ -463,7 +463,7 @@ Registered Member 选择 Cancel registration
 - Metadata description：`Learn armwrestling technique, practise under supervision and join a welcoming strength-sport community. Beginners are welcome.`
 - Hero eyebrow：`STUDYING CHAOTIC UPPER-LIMB INTERACTIONS SINCE 2026.`
 - Hero heading：`Nonlinear Upper Limb Dynamics Laboratory`
-- Hero introduction：`NULDL Armwrestling Club is an armwrestling community based near Sydney’s CBD, welcoming people of all experience levels. Learn the fundamentals, develop your technique and practise with purpose in a supervised environment.`
+- Hero introduction：`Nonlinear Upper Limb Dynamics Laboratory is an armwrestling club at the University of Sydney, registered with the University of Sydney Union (USU). Based near Sydney’s CBD, the club welcomes people of all experience levels.`（项目负责人 2026 年 11 月 30 日 改定，取代原 `NULDL Armwrestling Club is an armwrestling community based near Sydney’s CBD …`；措辞正在提交 USU 审核，见 9.6）
 - Primary action：`Join the Club`
 - External action：`Join on USU`，链接 `https://usu.edu.au/clubs/armwrestling/`，Anonymous 与 authenticated member 都显示
 - Secondary action：`New to Armwrestling?`
@@ -493,7 +493,7 @@ Registered Member 选择 Cancel registration
 - Metadata description：`Learn about NULDL Armwrestling Club, our training activities and our approach to technique, safety and inclusive participation.`
 - Page label：`About the club`（标题上方的等宽金色小标签，Visual Refresh 第三轮由项目负责人确认加入）
 - Heading：`About NULDL Armwrestling Club`
-- Introduction：`Nonlinear Upper Limb Dynamics Laboratory is a student-led, community-focused armwrestling club.`
+- Introduction：`Nonlinear Upper Limb Dynamics Laboratory is a student-led, community-focused armwrestling club registered with the University of Sydney Union (USU).`（项目负责人 2026 年 11 月 30 日 改定；措辞正在提交 USU 审核，见 9.6）
 
 `Our Purpose`
 
@@ -563,30 +563,13 @@ Registered Member 选择 Cancel registration
 `Safe training depends on clear communication, controlled practice and respect between participants. Ask for clarification whenever an instruction or position is unclear.`
 
 - 不显示页面底部招新按钮组。
-- Conditional Development/Preview action：`Read the Draft Risk Notice`，位于 `Armwrestling Involves Risk` 面板内、正文下方左对齐（Visual Refresh 第三轮由居中改为左对齐，见 7.9）。
+- Risk Notice action：`Read the Risk Notice`，位于 `Armwrestling Involves Risk` 面板内、正文下方左对齐（Visual Refresh 第三轮由居中改为左对齐，见 7.9；2026 年 11 月 30 日起取代只在开发环境显示的 `Read the Draft Risk Notice`）。
 
-#### Risk Notice — Development/Preview only
+#### Risk Notice — 开发期 Draft（已删除）
 
-- Metadata title：`Draft Risk Notice | NULDL Armwrestling Club`
-- Robots directive：`noindex, nofollow`
-- Draft banner：`DRAFT — NOT APPROVED FOR PARTICIPATION USE`
-- Introductory notice：`This draft is displayed for development and review purposes only. It has not been approved as the final NULDL Armwrestling Club Risk Notice and must not be relied upon as the terms for participation.`
+开发期间使用的 Draft 页面、Draft 正文、`DRAFT — NOT APPROVED FOR PARTICIPATION USE` 横幅与 Development/Preview 开关已在正式版本实施时删除，可从 Git 历史查看。
 
-当前 Draft 正文：
-
-> This public arm wrestling experience is a voluntary, high-intensity competitive activity. Arm wrestling involves inherent risks of injury, including but not limited to muscle strain, tendon or ligament injury, joint sprain or dislocation, bone injury and fracture. Some risks may not be fully foreseeable or avoidable.
->
-> Before participating, please confirm that you do not have a condition that makes competitive physical activity unsuitable for you, including previous shoulder, elbow or wrist injuries or other musculoskeletal conditions, cardiovascular or cerebrovascular disease, osteoporosis, neurological conditions, or similar health concerns. If you are unsure about your fitness to participate, do not take part. Stop immediately if you experience pain, numbness, dizziness or other discomfort.
->
-> By participating, you acknowledge and voluntarily accept the potential risks described above and confirm that you are choosing to participate based on your own physical condition. To the maximum extent permitted by law, the activity organiser, venue provider and relevant staff accept no liability for injury or loss arising from the inherent or obvious risks of the activity. Nothing in this notice excludes or limits any liability that cannot lawfully be excluded or limited. By participating, you acknowledge that you have read and understood this risk notice and voluntarily choose to take part.
->
-> By participating, you acknowledge that you have read and understood this risk notice. If you are unsure about your health or the risks of the activity, do not participate.
-
-实现时必须逐字使用上述正文，包括源文件中重复的 acknowledgement；在最终文本获批前不得擅自修订法律或责任限制措辞。Development 和 Preview 可以显示上述 banner 与正文；Production 必须禁用正文路由、从导航和 sitemap 排除该页面，并且不得提供报名功能。
-
-上述 Draft 正文将在 Step 53 由下方正式版本取代。
-
-#### Risk Notice — 正式版本（USU 已批准，Step 53 实施）
+#### Risk Notice — 正式版本（USU 已批准，2026 年 11 月 30 日实施）
 
 - 来源：社团资料中的 `Armwrestling_Risk_Notice_EN.pdf` 与 `Armwrestling_Risk_Notice_CN.pdf`（2026 年 11 月 24 日定稿，USU 已批准）；
 - 版本号：`2026-11-24`；
@@ -600,8 +583,15 @@ Registered Member 选择 Cancel registration
 > Attend the safety briefing before taking part and participate under the supervision of the person in charge. You may stop at any time. Stop immediately if you experience pain, numbness, dizziness or other discomfort, or if the person in charge asks you to stop. Tell the person in charge if you feel unwell or are injured.
 
 - 纸质表中的 `Event sign-off record`、`Participant acknowledgement` 与签名栏只在现场使用，网站不展示；
-- 网站在正文之后增加一句非法律性的提示（项目负责人在 Step 53 审批时确认措辞）：`You will also be asked to sign the participant acknowledgement on site before taking part.`；
-- 页面不显示 draft banner；Production 公开展示，可进入导航与 sitemap；具体页面、入口与报名门禁变更在 Step 53 设计。
+- 网站在正文之后增加一句非法律性的提示（项目负责人 2026 年 11 月 30 日确认措辞）：`You will also be asked to sign the participant acknowledgement on site before taking part.`；
+- 页面 `/risk-notice/`（项目负责人 2026 年 11 月 30 日批准方案）：
+  - 页头为等宽小标签 `Participant safety`、H1 `Armwrestling Activity Risk Notice` 与 `Organiser: Nonlinear Upper Limb Dynamics Laboratory`；
+  - 正文放在 7.9 的风险面板中（宽不超过约 `48rem`，保证行长可读），先显示 `Notice version 2026-11-24`，再接三段正文，最后以补充说明样式显示现场签字提示；
+  - Metadata title `Risk Notice | NULDL Armwrestling Club`，description `Read the Armwrestling Activity Risk Notice for NULDL Armwrestling Club sessions before taking part.`；使用普通公开 robots，并进入 sitemap；
+  - 不进入 Header 导航（已有五项，手机上会拥挤）；入口是 Beginners & Safety 风险面板内的 `Read the Risk Notice` 次要按钮；
+  - 页面始终显示数据库中的当前版本；没有当前版本时返回 404；
+- 报名 dialog 与无 JavaScript 确认页：正文框内显示版本号与三段正文，现场签字提示放在正文框之后、按钮之前，不随正文框滚动而被遮住；
+- 正式版本由 data migration 写入并设为当前版本，所有环境一致；以后有新的批准文本时，由管理员在 Django Admin 新增版本并设为当前版本，旧报名记录仍指向当时确认的版本。
 
 #### Global Footer
 
@@ -638,7 +628,7 @@ Registered Member 选择 Cancel registration
   - Anonymous 的 `Join` 位于页面末尾一条金色细线之下，在内容宽度内居中，为金色材质主按钮，大小与 Home Hero 按钮相当（约 `16rem` 宽、`22px` 文字），取代原先约九成宽的大号按钮；
 - Beginners & Safety：
   - `What to Expect` 的五个步骤为编号流程：每步左侧为半透明金色细边框的等宽编号方块，方块之间以金色细竖线相连，右侧为步骤文字；
-  - `Armwrestling Involves Risk` 的正文放在暖色面板中（半透明金色细边框、顶部金色渐变细线，与活动详情信息面板一致），取代左侧粗金条；`Read the Draft Risk Notice`（仅 Development/Preview）为描边次要按钮，在面板内左对齐；
+  - `Armwrestling Involves Risk` 的正文放在暖色面板中（半透明金色细边框、顶部金色渐变细线，与活动详情信息面板一致），取代左侧粗金条；`Read the Risk Notice` 为描边次要按钮，在面板内左对齐；
   - `During Training` 的五条规则合并为一个半透明金色细边框的分行列表，行间以细线分隔，每行前为金色小方块标记，取代五张独立卡片。
 
 ### 7.10 Members 版式
@@ -766,6 +756,11 @@ Registered Member 选择 Cancel registration
 - Header 使用文字 `NULDL Armwrestling Club`，不在小尺寸导航中缩放完整 Logo；
 - 实现阶段从源文件生成保留透明度的响应式压缩网页版本，不改变图形内容，并保留原始源文件；
 - 未获得书面批准前，不使用 USYD 名称、Logo、校徽或视觉规范；
+- 例外（项目负责人 2026 年 11 月 30 日 决定）：Home Hero 介绍与 About 介绍各有一句说明社团在悉尼大学、并在 University of Sydney Union (USU) 注册的文字（原文见 7.7）。项目负责人在本机网站上展示这两句，同时向 USU 申请书面批准：
+  - **正式公开上线（Step 52）前必须取得 USU 对这两句文字的书面批准**；USU 要求修改时只改文字；
+  - 这两句只是文字，不使用学校或 USU 的 Logo、校徽或视觉资产；
+  - 措辞写作 “an armwrestling club at the University of Sydney” 与 “registered with the University of Sydney Union (USU)”，不写成“学校官方社团”，以符合 9.1 不造成官方部门误解的要求；
+  - 除这两句外，网站其他地方仍不使用 University 名称；测试只放行这两句原文；
 - 首期以黑金抽象图形、线条、波形和简单静态结构作为主要视觉素材；
 - 肌肉、骨骼、关节轴线和受力轨迹等复杂插画在基础框架与功能稳定后统一设计；
 - 不直接复制网上的知名选手、比赛或媒体照片；
@@ -779,7 +774,7 @@ Registered Member 选择 Cancel registration
 - 对外使用缩写时必须完整写作 `NULDL Armwrestling Club`；不得单独使用 `NULDL`，Instagram Username 等外部标识除外；
 - 技术错误不得直接暴露给用户；
 - 安全内容采用清晰、直接和非营销化表达；
-- Risk Notice draft 必须在非正式环境中明确标记；
+- 网站只展示 USU 批准的 Risk Notice，不展示 draft；
 - 正式环境只展示已经确认的 Risk Notice；
 - 地点、联系人和活动信息必须来自管理员确认的数据。
 
@@ -842,7 +837,7 @@ Registered Member 选择 Cancel registration
 ## 十三、待确认事项
 
 1. ~~Risk Notice 最终文本及 USU 确认结果~~（已解决：2026 年 11 月 25 日，见 4.6 与 7.7 “Risk Notice — 正式版本”）；
-2. University Branding 的书面批准范围；
+2. University Branding 的书面批准范围（2026 年 11 月 30 日：Home 与 About 的两句注册说明已提交 USU 审核，上线前必须获批，见 9.6；Logo、校徽等视觉资产仍未申请）；
 3. 复杂人体结构、受力轨迹插画的最终范围和制作时间；
 4. 各场活动可公开的地点名称或地址，由管理员在确认后录入；
 5. ~~会员退出、账户删除和数据保留规则~~（已解决：2026 年 11 月 27 日，见 4.1）；

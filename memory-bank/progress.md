@@ -2865,3 +2865,116 @@ Step 19 已通过项目负责人验证。不得开始 Step 20，直至项目负�
 - Step 50 的 CI 已在 GitHub 上实际跑通。第二次运行中 About 页 3 px 横向超出的偶发问题这次没有出现；若以后再出现，报错会列出超出的元素。
 - 项目负责人批准后，`architecture.md` 3.74 已改为记录三次实际运行的结果。
 - 下一步是 Step 51（本机生产演练）。
+
+## 正式 Risk Notice（原 Step 53，2026 年 11 月 30 日）
+
+- 项目负责人决定：既然正文已获 USU 批准，就不先上线一个不能报名的版本，而是在本机彩排（Step 51）和上线（Step 52）之前把正式 Risk Notice 做好，也便于尽早用本机网站录视频请 USU 确认。随后批准方案（“按方案开始”），四个推荐做法均采纳：
+  - 现场签字提示用设计文档预留的原句；
+  - 入口放在 Beginners & Safety 风险面板，不加 Header 导航项；
+  - 删除 `config/settings/preview.py`；
+  - 开发数据库里的合成版本保留，但不再是当前版本。
+- `architecture.md` 与 `design_document.md` 已在本次会话中完整读过，此后只有项目负责人批准的修改，与本步骤无矛盾。
+
+### 实施内容
+
+- **数据：** `apps/safety/migrations/0002_formal_risk_notice.py` 是 data migration：
+  - 写入版本 `2026-11-24` 与三段正文，正文已用脚本与 `design_document.md` 逐字比对一致；
+  - 把它设为当前版本，并写入 `activated_at`；
+  - 若同名版本已存在但正文不同，migration 失败而不会覆盖；
+  - 反向迁移不删除这一版本，因为报名记录可能已引用它。
+- **删除 Draft 机制：**
+  - `RISK_NOTICE_DRAFT_VISIBLE` 从所有 settings 中删除；
+  - 删除 `config/settings/preview.py` 与 `apps/safety/context_processors.py`；
+  - Header 的 Draft 导航项、Admin 的 `SYNTHETIC TEST ONLY` 规则与环境限制、`current_risk_notice` / `activate_risk_notice` / 报名与取消 service / `Event.accepts_cancellation()` 中的开关判断全部删除。
+  - 报名的其余规则不变：已验证会员、活动已发布且报名打开、尚未进入 Past、确认的是当前版本。
+- **Admin：** 拥有相应权限的管理员可以新增版本并设为当前版本；已有版本的版本号与正文只读，不能删除。
+- **页面 `/risk-notice/`：**
+  - 显示数据库中的当前版本：页头小标签 `Participant safety`、H1 `Armwrestling Activity Risk Notice`、`Organiser: Nonlinear Upper Limb Dynamics Laboratory`；
+  - 风险面板（宽不超过 48rem）内依次是 `Notice version 2026-11-24`、三段正文与现场签字提示；
+  - 普通公开 robots，加入 sitemap；没有当前版本时返回 404。
+- **共用片段：** `safety/includes/notice_text.html`（版本号与正文）和 `safety/includes/on_site_note.html`（现场签字提示）。
+- **入口：** Beginners & Safety 风险面板内的 `Read the Risk Notice` 次要按钮，取代开发环境专用的 Draft 按钮。
+- **报名 dialog 与无 JavaScript 确认页：** 正文框之后、按钮之前加现场签字提示。
+  - 走查时发现这句话最初放在可滚动的正文框里，在 900 px 高的屏幕上要滚动才能看到，于是移到框外。
+- **CSS：** 只新增 `.risk-notice-page .risk-panel` 的宽度与文字颜色。
+- **开发数据库：** 已执行 migration，正式版本为当前版本，原有两个合成版本保留。
+
+### 测试
+
+- **新增与改写：**
+  - `tests/test_risk_notice_page.py`（取代 `test_draft_risk_notice.py`）：
+    - migration 写入的版本与独立保存的批准正文逐字一致；
+    - 页面标题、组织方、版本、三段正文、签字提示及其位置、普通 robots、没有表单；
+    - 页面随当前版本变化，没有当前版本时返回 404；
+    - Beginners & Safety 面板内的入口、Header 中没有入口；
+    - Draft 开关与 Preview settings 已不存在。
+  - `tests/test_risk_notice_browser.py` 与 `tests/browser/risk-notice.mjs`（取代 Draft 浏览器测试）：桌面端从入口用键盘打开，检查普通 robots、没有 DRAFT 字样、面板宽度；手机与无 JavaScript 下没有溢出。
+  - `tests/risk_notice.py`：浏览器测试使用的 `TransactionTestCase` 会在测试之间清空数据库（包括 migration 写入的版本），这个辅助函数在测试前补回正式版本。
+- **调整：**
+  - 报名、取消、页面、sitemap、Accessibility 与开发环境 smoke 的测试中，“Production 不能报名”改为“没有当前版本时不能报名”，取消不再依赖 Risk Notice 开关；
+  - sitemap 预期加入 `/risk-notice/`；
+  - Accessibility 门禁对 Risk Notice 正文与版本行做对比度检查，取代原来对 Draft 横幅的检查；
+  - 键盘顺序中删去 Draft 导航项。
+- **结果：**
+  - 完整 pytest `476 passed`；
+  - Ruff lint 与 format、Django check、`makemigrations --check`、`static:check`、`git diff --check` 通过；
+  - Phase 2 开发环境 smoke 在开发服务器上通过。
+
+### 人工走查（开发服务器）
+
+- 使用项目负责人电脑上已经运行的开发服务器（端口 8000，不是本步骤启动的，没有停止它）。
+- 用一个临时合成会员完成了以下流程，结束后已删除该会员及其报名记录：
+  - 在桌面与手机宽度打开 Risk Notice 页面和 Beginners & Safety 入口；
+  - 登录后报名，dialog 显示正式正文与签字提示；
+  - 取消后 `Register` 重新出现；
+  - 无 JavaScript 的确认页同样显示签字提示。
+- 截图在 scratchpad 的 `shots` 目录，供项目负责人确认。
+
+### 文档
+
+- `design_document.md`：
+  - 4.6 改为“已实施”；
+  - 5.1 说明 Risk Notice 不进 Header；5.2 页面行更新；
+  - 7.7 删除 Draft 正文，换成“开发期 Draft（已删除）”说明，并补充正式页面、入口、dialog 与版本更新方式；
+  - 7.9 与 9.7 同步。
+- `implementation.md`：关键约束、Step 51 的验证内容（改为确认可以报名），以及 Step 53 的实际做法与提前完成的说明。
+- `tech_stack.md`：说明 Preview settings 已删除。
+- Roadmap：阶段状态与外部确认表。
+- README：Phase 2 / Phase 4 人工走查步骤。
+- `.env.example`：删除 Draft 开关的注释。
+
+### 当前状态
+
+- 项目负责人看过截图后批准本步骤（2026 年 11 月 30 日）。`architecture.md` 已更新：
+  - 页首日期、进度与状态；3.3 的 `safety` 行；
+  - 3.22 与 3.35 标为已被取代；新增 3.75（正式 Risk Notice）；
+  - 文件职责表删除 `config/settings/preview.py` 与 `apps/safety/context_processors.py`，新增 migration、两个模板片段、`tests/risk_notice.py`；更新 settings、Header、Beginners & Safety、safety views/services/admin/template、events services、相关测试与浏览器场景各行。
+- 尚未提交或推送。
+
+## Home 与 About 的悉尼大学 / USU 说明（2026 年 11 月 30 日）
+
+- 项目负责人想在网站上说明社团是悉尼大学、在 USU 注册的社团。这类文字同样需要 USU 批准，所以打算一边在本机网站上展示，一边向 USU 申请。
+- 项目负责人在 `E:\Frank\桌面\USYD\Club\website\add_USYD.txt` 中写了两处改动，请我检查语病。我给出的建议是：
+  - 用 “an armwrestling club at the University of Sydney”，不用 “the University of Sydney's armwrestling club”，避免读成学校官方部门（设计 9.1）；
+  - 用 “registered with”，不用 “registered under”；
+  - USU 第一次出现时写全称 “University of Sydney Union (USU)”；
+  - 删去 “to come and enjoy armwrestling activities”。
+- 项目负责人采用建议版（“用你的建议版”，并已更新 txt）：
+  - Home Hero 介绍改为：`Nonlinear Upper Limb Dynamics Laboratory is an armwrestling club at the University of Sydney, registered with the University of Sydney Union (USU). Based near Sydney’s CBD, the club welcomes people of all experience levels.`（原第二句 “Learn the fundamentals …” 随之删除）；
+  - About 介绍改为：`Nonlinear Upper Limb Dynamics Laboratory is a student-led, community-focused armwrestling club registered with the University of Sydney Union (USU).`
+- **实施：**
+  - 只改 `home.html` 与 `about.html` 中的这两段文字，没有 Logo、校徽或其他视觉资产，也没有改动 CSS、view 或 URL；
+  - 原有的“页面不得出现 University of Sydney”测试改为：先去掉这两句原文再检查。新增 `tests/branding.py`，浏览器侧在 `browser-support.mjs` 中提供 `withoutApprovedAffiliation`。这样网站其他地方出现学校名称时测试仍会失败；
+  - Home 测试改为检查新的介绍原文，About 测试检查新的介绍原文。
+- **验证：**
+  - 完整 pytest `476 passed`；
+  - Ruff 与 `git diff --check` 通过；
+  - Phase 2 开发环境 smoke 在开发服务器上通过；
+  - Home（桌面、手机）与 About 截图在 scratchpad 的 `shots` 目录。
+- **文档：**
+  - `design_document.md`：7.7 两段原文；9.6 记录例外，以及“Step 52 上线前必须取得 USU 书面批准”；第十三章第 2 项；
+  - `implementation.md`：Step 52 增加这一上线前提；
+  - Roadmap 外部确认表；
+  - README：走查步骤与安全边界中的 Branding 说明。
+- 尚未提交或推送。`architecture.md` 需要为 `tests/branding.py` 等新增说明，待批准。
+- 项目负责人看过截图后批准（2026 年 11 月 30 日）。`architecture.md` 已更新：页首状态、新增 3.76，文件职责表新增 `tests/branding.py`，并更新 `home.html`、`about.html`、`browser-support.mjs` 三行。尚未提交或推送。
