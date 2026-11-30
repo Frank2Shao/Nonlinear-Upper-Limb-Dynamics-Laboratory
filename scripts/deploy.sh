@@ -80,7 +80,7 @@ smoke() {
   [ -n "$css" ] || { echo "smoke: no hashed stylesheet on the home page" >&2; return 1; }
   expect 200 "$css"
   expect 200 /admin/login/
-  expect 404 /risk-notice/
+  expect 200 /risk-notice/
 }
 
 main() {
