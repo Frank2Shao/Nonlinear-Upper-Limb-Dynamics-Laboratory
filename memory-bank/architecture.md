@@ -1,8 +1,8 @@
 # NULDL 已实施架构
 
-**最后更新：** 2026 年 11 月 30 日
-**对应进度：** Phase 6, Step 50 与正式 Risk Notice（原 Step 53）
-**当前状态：** Phase 1–4 已完成，Phase 5 已取消，Visual Refresh 已完成（第一轮 V1–V3、V5–V7 完成，V4 已取消；第二轮 Events 的 V8–V10 完成；第三轮 About 与 Beginners & Safety 的 V11–V13 完成；第四轮 Members 的 V14–V17 完成；第五轮认证与 Account 的 V18–V21 完成；错误页经决定保持现有布局；其后补充 V22 Home 整页背景照片），Phase 6 进行中（Provider 已确认，Step 46 生产运行时设置、Step 47 镜像、Compose 与 Caddy、Step 48 备份、恢复与日志上限、Step 49 部署、回滚与服务器文档、Step 50 GitHub Actions CI 完成，正式 Risk Notice（原 Step 53）提前完成，Home 与 About 加入待 USU 批准的悉尼大学 / USU 注册说明；剩余开放决策已按最经济的方式确定）
+**最后更新：** 2026 年 12 月 1 日
+**对应进度：** Phase 6, Step 51（精简版）
+**当前状态：** Phase 1–4 已完成，Phase 5 已取消，Visual Refresh 已完成（第一轮 V1–V3、V5–V7 完成，V4 已取消；第二轮 Events 的 V8–V10 完成；第三轮 About 与 Beginners & Safety 的 V11–V13 完成；第四轮 Members 的 V14–V17 完成；第五轮认证与 Account 的 V18–V21 完成；错误页经决定保持现有布局；其后补充 V22 Home 整页背景照片），Phase 6 进行中（Provider 已确认，Step 46 生产运行时设置、Step 47 镜像、Compose 与 Caddy、Step 48 备份、恢复与日志上限、Step 49 部署、回滚与服务器文档、Step 50 GitHub Actions CI 完成，正式 Risk Notice（原 Step 53）提前完成，Home 与 About 加入待 USU 批准的悉尼大学 / USU 注册说明，Step 51 精简版本机彩排完成；剩余开放决策已按最经济的方式确定）
 
 ## 一、当前架构结论
 
@@ -872,7 +872,7 @@ ASGI / WSGI ───────────→ config.settings.production
   4. 以新镜像的一次性容器执行 `migrate` 与 `check --deploy --fail-level WARNING`，此时运行中的仍是旧版本；
   5. 把 Site 设为名称 `NULDL Armwrestling Club`、域名取自 `SITE_DOMAIN`，使邮件标题与链接不再使用默认 `example.com`；
   6. 把新镜像标为 `current` 并 `up -d`；版本改动 `Caddyfile` 时强制重建 Caddy，因为它只在启动时读取被替换的挂载文件；
-  7. 等 web healthy 后经 Caddy 做 smoke：`/health/`、首页、带 hash 的 CSS、`/admin/login/` 与 `/risk-notice/` 必须为 404；
+  7. 等 web healthy 后经 Caddy 做 smoke：`/health/`、首页、带 hash 的 CSS、`/admin/login/` 与 `/risk-notice/`（正式 Risk Notice 实施后为 200，Step 51 彩排时更正，原为 Draft 时期的 404）；
   8. 在被 Git 忽略的 `deploy.log` 记录时间、标签与部署前备份名，只保留最近 3 次部署的镜像。
 - 失败处理：EXIT trap 按阶段说明影响。migration 之前失败时，运行中的网站没有变化；migration 阶段失败时提示用哪份备份恢复；重启之后失败时提示回滚方法。脚本主体在 `main` 中，最后一行 `main "$@"; exit $?`，避免切换标签后 bash 继续读取被替换的脚本。
 - `compose.production.yaml` 的镜像 tag 默认值为 `current`（原为 `local`），因此 `backup.sh`、`restore.sh` 中的 `docker compose run web` 和日常重启都使用当前上线版本，不会在服务器上意外构建。
@@ -976,6 +976,23 @@ ASGI / WSGI ───────────→ config.settings.production
   - Home 与 About 测试分别核对新介绍原文。
 - **上线前提：** Step 52 正式上线前必须取得 USU 对这两句的书面批准（已写入 `implementation.md` Step 52 与 Roadmap）。USU 要求修改时，同时修改模板与两处测试原文。
 - 完整 pytest `476 passed`；Phase 2 开发环境 smoke 通过。
+
+### 3.77 Phase 6 Step 51（精简版）：本机生产彩排
+
+- **为什么精简：** 镜像、Caddy、备份恢复、部署与回滚已在 3.71–3.73 用生产配置演练过。本步只验证此前从未在生产配置下跑过的部分：
+  - 正式环境报名所依赖的 secure cookie、CSRF 信任来源与经代理的 HTMX 请求；
+  - 部署脚本自动执行正式 Risk Notice 的 migration；
+  - 经 Caddy 的网页头像上传。
+- **彩排方式：** 临时 clone、只存在于本机的标签、单独的 Compose 项目 `nuldl-s51`、合成数据与 `nuldl.internal`；结束后全部删除。不新增仓库中的演练脚本，过程与结果记录在 `progress.md`。
+- **发现并修复：** `scripts/deploy.sh` 的 smoke 仍要求 `/risk-notice/` 返回 404，正式页面上线后首次部署会因此失败；已改为要求 200（见 3.73 第 7 步）。
+- **已验证（经 HTTPS 与 Caddy，在真实浏览器中）：**
+  - 首次部署成功，migration 自动执行，当前版本为 `2026-11-24`；
+  - `sessionid` 为 Secure 与 HttpOnly，`csrftoken` 为 Secure；
+  - 用 HTMX 报名与取消，禁用 JavaScript 时通过完整确认页报名；关闭报名的活动显示 `Registration unavailable`；
+  - 头像上传后经 Caddy 返回 200；
+  - `down`/`up` 后报名与头像都保留；
+  - 容器内 `check --deploy` 无问题，日志中私有值 0 次出现。
+- **留到 Step 52：** 真实证书、真实邮件、服务器初始化、每日自动备份与备份下载。
 
 ## 四、当前文件职责
 

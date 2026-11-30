@@ -2978,3 +2978,55 @@ Step 19 已通过项目负责人验证。不得开始 Step 20，直至项目负�
   - README：走查步骤与安全边界中的 Branding 说明。
 - 尚未提交或推送。`architecture.md` 需要为 `tests/branding.py` 等新增说明，待批准。
 - 项目负责人看过截图后批准（2026 年 11 月 30 日）。`architecture.md` 已更新：页首状态、新增 3.76，文件职责表新增 `tests/branding.py`，并更新 `home.html`、`about.html`、`browser-support.mjs` 三行。尚未提交或推送。
+
+## Phase 6 Step 51（精简版）— 本机生产彩排（2026 年 12 月 1 日）
+
+- **为什么做精简版：** 项目负责人问到 Step 51 的必要性。镜像、Caddy、备份恢复、部署与回滚已在 Step 47–49 用生产配置演练过；从未在生产配置下验证的只有三件事：
+  - 正式环境的报名（此前被强制关闭），它依赖只在生产环境开启的 secure cookie、CSRF 信任来源和经代理的 HTMX 请求；
+  - 部署脚本自动执行正式 Risk Notice 的 migration；
+  - 会员在网页上上传头像经过 Caddy。
+  - 项目负责人选择只验证这三件，不重复已做过的演练（“做精简版 Step 51”）。
+- **演练环境：**
+  - 在 scratchpad 中临时 clone 当前 main（`b92a170`），打一个只存在于本机的标签，用本机裸仓库充当 GitHub；
+  - 单独的 Compose 项目 `nuldl-s51`，合成值、`nuldl.internal` 域名、端口 18443，邮件发往 `smtp.invalid`；
+  - 一个合成会员与两个合成活动（一个开放报名、一个关闭报名）；
+  - 结束后已删除容器、全部 volume、镜像与临时目录。
+  - 没有下载：镜像由本机构建缓存重建，浏览器用项目已安装的 Playwright。
+
+### 彩排发现并修复的问题
+
+- **部署脚本的 smoke 检查仍要求 `/risk-notice/` 返回 404**（Draft 时期的规则）。正式页面返回 200，因此首次部署会被判为失败并停在“checking the new release”。不修的话，Step 52 第一次上线就会失败。
+  - 已把 `scripts/deploy.sh` 中这一项改为 `expect 200 /risk-notice/`，尚未提交；
+  - 彩排脚本把工作区中修好的 `deploy.sh` 带进临时副本后重跑。
+- 另外两次中断是彩排脚本自身的问题，网站本身没有问题：
+  - Git 临时仓库的分支名；
+  - 用浏览器之外的请求方式取头像时无法解析临时域名。
+
+### 已验证
+
+- **部署：** `scripts/deploy.sh` 首次部署成功，5 项 smoke 全部通过（`/risk-notice/` 为 200）；`safety.0002_formal_risk_notice` 自动执行，当前版本为 `2026-11-24`、三段正文。
+- **经 HTTPS 与 Caddy、在真实浏览器中：**
+  - Risk Notice 页面 200 并显示版本号；
+  - 登录后 `sessionid` 为 Secure 与 HttpOnly，`csrftoken` 为 Secure；
+  - 开放活动用 HTMX 报名，dialog 显示签字提示，结果为 `Registered`；取消后 `Register` 重新出现；
+  - 关闭的活动显示 `Registration unavailable`，没有 `Register` 链接；
+  - 在 Edit Profile 上传 PNG 头像并发布资料，Members 页面的头像地址返回 200（`image/png`）；
+  - 禁用 JavaScript 时通过完整确认页报名成功。
+- **数据库：** 一条已取消、一条有效的报名记录，都引用版本 `2026-11-24`。
+- **重启：** 执行 `down`（保留 volume）再 `up` 后 web 恢复 healthy，报名仍为 `Registered`，头像仍返回 200。
+- **其他检查：**
+  - 容器内 `check --deploy --fail-level WARNING` 无问题；
+  - 全部容器日志中合成密码、合成邮箱与 “synthetic” 字样出现 0 次。
+
+### 仍未验证（留到 Step 52）
+
+- 真实证书（演练使用 Caddy 本地 CA）；
+- 真实邮件发送：注册验证码、Magic Code、密码重置与错误邮件；
+- 服务器初始化命令；
+- 每日自动备份与备份下载。
+
+### 当前状态
+
+- `scripts/deploy.sh` 的修复尚未提交；`architecture.md` 3.73 仍写着 smoke 要求 `/risk-notice/` 为 404，需批准后更新。
+- Step 52 的前提：USU 书面批准 Home 与 About 的两句文字、购买域名与 VPS（社团经费）。
+- 项目负责人批准 Step 51（2026 年 12 月 1 日）。`architecture.md` 已更新：页首日期、进度与状态；3.73 第 7 步改为 `/risk-notice/` 返回 200；新增 3.77（精简版本机彩排）。尚未提交或推送。下一步是 Step 52，前提是 USU 书面批准两句文字，并购买域名与 VPS。
